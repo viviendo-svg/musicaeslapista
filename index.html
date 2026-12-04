@@ -75,6 +75,13 @@ tr.new{animation:hl 2s}
 .info{font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4);margin:0 0 8px}
 .rk td{font-size:22px;font-weight:800}
 .rk tr:first-child td{background:#fff6d4}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tcard{background:#fff;border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;box-shadow:0 4px 14px rgba(90,50,0,.15)}
+.tcard .m{background:#1d1d1b;color:#fff;border-radius:12px;min-width:52px;text-align:center;padding:6px 8px;font-weight:800;line-height:1.1}
+.tcard .m small{display:block;font-size:10px;font-weight:700;opacity:.8}
+.tcard .nm{font-weight:800;font-size:19px;overflow-wrap:anywhere}
+.tcard .pt{font-weight:800;font-size:28px}
+.tcard.new{animation:hl 2s}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
 </style>
 </head>
@@ -102,7 +109,9 @@ tr.new{animation:hl 2s}
   <div class="bar">
     <div class="conn" id="hConn"><i></i><span>Conectando…</span></div>
     <div class="t">
-      <button class="btn s" id="bView">Ver clasificación</button>
+      <button class="btn s" id="bTeams">Equipos</button>
+      <button class="btn s" id="bQuest">Preguntas</button>
+      <button class="btn s" id="bView">Clasificación</button>
       <button class="btn s" id="bQr">Ocultar QR</button>
       <button class="btn s" id="bSet">Respuestas y ajustes</button>
       <button class="btn s" id="bCsv">Descargar CSV</button>
@@ -113,7 +122,14 @@ tr.new{animation:hl 2s}
   <div class="top" id="top">
     <div class="qr" id="qrBox"><div id="qr"></div><div class="muted">Código</div><div class="code" id="code"></div><small id="url"></small></div>
     <div>
-      <div id="vQ">
+      <div id="vL">
+        <div class="card" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div><h2 style="margin:0;font-size:32px">Equipos</h2><div class="muted" style="font-size:18px"><b id="lCount">0</b> equipos conectados</div></div>
+          <button class="btn go" id="lStart">Empezar concurso →</button>
+        </div>
+        <div class="lgrid" id="lobby"></div>
+      </div>
+      <div id="vQ" class="hide">
         <div class="card ctrl">
           <div class="qn"><button id="prev" title="Pregunta anterior">◀</button><span id="qLabel">Pregunta 1</span><button id="nextView" title="Pregunta siguiente">▶</button></div>
           <div><label for="correct" style="margin-top:0">Respuesta correcta</label><input id="correct" placeholder="Ej.: Fiesta | La fiesta (varias válidas separadas por |)"></div>
@@ -200,7 +216,7 @@ function Host(){
   const DEF={room:rid(5),broker:0,fixed:false,title:'MUSIC CHALLENGE',dur:30,podium:[5,4,3,2,1],rest:1,preset:[],teams:{},qs:[{correct:'',startAt:0,closed:false,ans:[]}],cur:0,view:0};
   let S=Object.assign({},DEF,ls.get('vdcp_host',{}));
   const save=()=>ls.set('vdcp_host',S);
-  let cli=null,online=false,lastNew=null,tick=null,showRank=false;
+  let cli=null,online=false,lastNew=null,lastTeam=null,tick=null,screen=(S.qs.some(q=>q.startAt)||S.cur>0)?'q':'lobby';
   const T=()=>'vdcp/'+S.room+'/';
   const url=()=>location.origin+location.pathname+'?sala='+S.room+(S.broker?'&b='+S.broker:'');
   const Q=()=>S.qs[S.cur];
@@ -240,13 +256,13 @@ function Host(){
   function onMsg(t,m){
     if(!m.tid)return;
     S.teams[m.tid]={team:String(m.team||'').slice(0,40),table:String(m.table||'').slice(0,6)};
-    if(t.endsWith('/join')){save();if(showRank)drawRank();return}
+    if(t.endsWith('/join')){lastTeam=m.tid;save();if(screen!=='q')draw();return}
     if(!isOpen()||m.key!==key()){pub('ack/'+m.tid,{key:m.key,late:true});return}
     const q=Q();
     if(!q.ans.some(a=>a.tid===m.tid&&a.key===m.key)){
       const hostMs=Date.now()-q.startAt;let ms=+m.ms;if(!isFinite(ms))ms=hostMs;ms=Math.max(0,Math.round(Math.min(Math.max(ms,hostMs-2500),hostMs)));
       const id=rid(8);q.ans.push({id,tid:m.tid,key:m.key,team:S.teams[m.tid].team,table:S.teams[m.tid].table,text:String(m.text||'').slice(0,140),ms,ov:null});
-      lastNew=id;save();if(S.view===S.cur)draw();
+      lastNew=id;save();if(S.view===S.cur&&screen==='q')draw();
     }
     pub('ack/'+m.tid,{key:m.key});
   }
@@ -255,7 +271,7 @@ function Host(){
   function begin(){const q=Q();q.startAt=Date.now();q.closed=false;q.ans=[];S.view=S.cur;save();publishState();draw();runTick()}
   function close(){Q().closed=true;save();publishState();draw()}
   function next(){if(isOpen())Q().closed=true;S.cur=S.qs.length;S.qs.push({correct:S.preset[S.cur]||'',startAt:0,closed:false,ans:[]});S.view=S.cur;save();publishState();draw()}
-  function runTick(){clearInterval(tick);let n=0;tick=setInterval(()=>{if(!isOpen()){clearInterval(tick);return}if(S.view===S.cur&&!showRank)drawClock();if(++n%12===0)publishState()},200)}
+  function runTick(){clearInterval(tick);let n=0;tick=setInterval(()=>{if(!isOpen()){clearInterval(tick);return}if(S.view===S.cur&&screen==='q')drawClock();if(++n%12===0)publishState()},200)}
   function drawClock(){
     const q=S.qs[S.view],el=$('#clock');
     if(!q.startAt){el.innerHTML=S.dur+'<small>segundos</small>';el.classList.remove('warn');return}
@@ -266,7 +282,10 @@ function Host(){
     el.innerHTML='Cerrada<small>pregunta terminada</small>';el.style.fontSize='30px';el.classList.remove('warn');
   }
   function draw(){
-    if(showRank){drawRank();return}
+    $('#vL').classList.toggle('hide',screen!=='lobby');$('#vQ').classList.toggle('hide',screen!=='q');$('#vR').classList.toggle('hide',screen!=='rank');
+    for(const [id,sc] of [['#bTeams','lobby'],['#bQuest','q'],['#bView','rank']])$(id).style.background=screen===sc?'#1d1d1b':'',$(id).style.color=screen===sc?'#fff':'';
+    if(screen==='rank'){drawRank();return}
+    if(screen==='lobby'){drawLobby();return}
     const q=S.qs[S.view],live=S.view===S.cur;
     $('#qLabel').textContent='Pregunta '+(S.view+1);
     $('#prev').disabled=S.view===0;$('#nextView').disabled=S.view>=S.cur;
@@ -288,6 +307,13 @@ function Host(){
     const firsts=rows.filter(a=>!sc.get(a.id).dup).length,teams=Object.keys(S.teams).length;
     $('#info').textContent=`${firsts} de ${teams} equipos han respondido · ${rows.filter(a=>sc.get(a.id).pts>0).length} puntúan`;
   }
+  function drawLobby(){
+    const list=totals().sort((x,y)=>(parseFloat(x.table)||1e9)-(parseFloat(y.table)||1e9)||String(x.table).localeCompare(String(y.table)));
+    $('#lCount').textContent=list.length;
+    $('#lStart').textContent=S.qs.some(q=>q.startAt)?'Ir a las preguntas →':'Empezar concurso →';
+    $('#lobby').innerHTML=list.length?list.map(r=>`<div class="tcard${r.id===lastTeam?' new':''}"><div class="m"><small>MESA</small>${esc(r.table)}</div><div class="nm">${esc(r.team)}</div><div class="pt">${r.p}</div></div>`).join('')
+      :'<div class="card muted" style="grid-column:1/-1;text-align:center;font-size:18px">Esperando equipos… Escanead el QR y poned el nombre del equipo y el número de mesa.</div>';
+  }
   function drawRank(){
     const list=totals();let last=null,lp=0;
     $('#rank').innerHTML=list.map((r,i)=>{if(r.p!==last){lp=i+1;last=r.p}return `<tr><td>${lp}º</td><td>${esc(r.table)}</td><td>${esc(r.team)}</td><td class="n">${r.p}</td></tr>`}).join('')||'<tr><td colspan="4" class="muted">Aún no hay equipos</td></tr>';
@@ -300,7 +326,8 @@ function Host(){
   $('#list').onclick=e=>{const id=e.target.dataset.ov;if(!id)return;const q=S.qs[S.view],a=q.ans.find(x=>x.id===id);const v=e.target.dataset.v==='1';const auto=check(a.text,q.correct)>0;a.ov=(v===auto&&q.correct)?null:v;save();draw()};
   $('#prev').onclick=()=>{if(S.view>0){S.view--;save();draw()}};
   $('#nextView').onclick=()=>{if(S.view<S.cur){S.view++;save();draw()}};
-  $('#bView').onclick=()=>{showRank=!showRank;$('#vQ').classList.toggle('hide',showRank);$('#vR').classList.toggle('hide',!showRank);$('#bView').textContent=showRank?'Ver pregunta':'Ver clasificación';draw()};
+  const go=x=>{screen=x;draw()};
+  $('#bTeams').onclick=()=>go('lobby');$('#bQuest').onclick=()=>go('q');$('#bView').onclick=()=>go('rank');$('#lStart').onclick=()=>go('q');
   $('#bQr').onclick=()=>{const h=$('#qrBox').classList.toggle('hide');$('#top').classList.toggle('noqr',h);$('#bQr').textContent=h?'Mostrar QR':'Ocultar QR'};
   $('#bSet').onclick=()=>modal(`<h2 style="margin:0 0 6px">Respuestas y ajustes</h2>
     <label for="mPre">Respuestas correctas, una por línea en orden de canción (varias válidas separadas por |)</label>
@@ -315,12 +342,12 @@ function Host(){
       S.dur=Math.max(5,+d.querySelector('#mDur').value||30);S.podium=d.querySelector('#mPod').value.split(/[,; ]+/).map(Number).filter(n=>isFinite(n)&&n>=0);
       S.rest=Math.max(0,+d.querySelector('#mRest').value||0);S.title=d.querySelector('#mTit').value.trim()||'MUSIC CHALLENGE';$('#hTitle').textContent=S.title;save();publishState();draw()});
   $('#bNew').onclick=()=>modal('<p style="margin:0;font-size:18px">¿Empezar un concurso nuevo? Se borran respuestas y puntos, y sale otro QR (los equipos vuelven a entrar). Las respuestas correctas preparadas se mantienen.</p>',()=>{
-    if(cli)cli.end(true);S=Object.assign({},DEF,{title:S.title,dur:S.dur,podium:S.podium,rest:S.rest,preset:S.preset,room:rid(5),teams:{},qs:[{correct:S.preset[0]||'',startAt:0,closed:false,ans:[]}]});save();draw();start()});
+    if(cli)cli.end(true);screen='lobby';S=Object.assign({},DEF,{title:S.title,dur:S.dur,podium:S.podium,rest:S.rest,preset:S.preset,room:rid(5),teams:{},qs:[{correct:S.preset[0]||'',startAt:0,closed:false,ans:[]}]});save();draw();start()});
   $('#bCsv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const L=[['Pregunta','Mesa','Equipo','Respuesta','Tiempo (s)','Correcta','Puntos'].map(c).join(';')];
     S.qs.forEach((q,i)=>{const sc=score(q);for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){const r=sc.get(a.id);L.push([i+1,a.table,a.team,a.text,(a.ms/1000).toFixed(2).replace('.',','),r.good?'Sí':'No',r.pts].map(c).join(';'))}});
     L.push('');L.push(['Posición','Mesa','Equipo','Total'].map(c).join(';'));totals().forEach((r,i)=>L.push([i+1,r.table,r.team,r.p].map(c).join(';')));
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\r\n')],{type:'text/csv'}));a.download='concurso-'+S.room+'.csv';document.body.appendChild(a);a.click();a.remove()};
-  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='Enter'||e.key===' '){const b=$('#aStart')||$('#aClose')||$('#aNext');if(b){e.preventDefault();b.click()}}});
+  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='Enter'||e.key===' '){if(screen==='lobby'){e.preventDefault();go('q');return}if(screen!=='q')return;const b=$('#aStart')||$('#aClose')||$('#aNext');if(b){e.preventDefault();b.click()}}});
 
   $('#hTitle').textContent=S.title;save();draw();start();if(isOpen())runTick();
 }
