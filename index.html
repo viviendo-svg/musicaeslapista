@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1d1b;--ok:#1f8a3b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.45 "Open Sans",Calibri,Arial,sans-serif;color:var(--ink);background:#c98a1c;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(circle at 50% 40%,#fffdf6 0,#fff4cf 12%,rgba(255,226,140,0) 38%),
+ repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,236,170,.55) 0deg .8deg,rgba(255,236,170,0) .8deg 3deg),
+ radial-gradient(circle at 50% 40%,#f7d36a 0,#e3a937 55%,#9a6418 100%)}
+.hide{display:none!important}
+.title{color:#fff;font-weight:800;font-size:clamp(24px,4vw,40px);text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.35);margin:18px 0 6px}
+.card{background:rgba(255,255,255,.92);border-radius:22px;box-shadow:0 10px 40px rgba(90,50,0,.25);padding:22px}
+input{width:100%;font:inherit;font-size:20px;padding:14px;border:2px solid rgba(0,0,0,.15);border-radius:12px;background:#fff;text-align:center}
+label{display:block;font-weight:700;margin:12px 0 4px;text-align:left}
+.btn{border:0;border-radius:14px;padding:14px 20px;font:inherit;font-weight:800;font-size:20px;cursor:pointer;background:#1d1d1b;color:#fff;width:100%;margin-top:14px;min-height:48px}
+.btn.s{width:auto;font-size:14px;padding:8px 14px;min-height:36px;margin:0;background:rgba(255,255,255,.85);color:#1d1d1b}
+.btn:focus-visible,input:focus-visible{outline:3px solid #1d1d1b;outline-offset:2px}
+.conn{font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);text-align:center}
+.conn i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#c33;margin-right:6px}
+.conn.on i{background:#3c3}
+.muted{color:#5a4a2a}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* móvil */
+#team{max-width:520px;margin:0 auto;padding:0 16px 30px}
+#team h2{margin:0 0 4px;font-size:24px;text-align:center}
+.who{text-align:center;color:#fff;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.4);margin-bottom:12px}
+.flash{text-align:center;font-weight:800;color:var(--ok);min-height:24px;margin-top:10px}
+.mine{margin-top:14px;font-size:15px}
+.mine div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #eee;padding:6px 0}
+
+/* presentador */
+#host{padding:0 3vw 30px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 0}
+.bar .t{display:flex;gap:8px;flex-wrap:wrap}
+.top{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.top{grid-template-columns:1fr}}
+.qr{background:#fff;border-radius:18px;padding:12px;text-align:center}
+.qr svg{width:100%;height:auto;display:block}
+.qr small{word-break:break-all;display:block;font-size:12px}
+.code{font-size:34px;font-weight:800;letter-spacing:.1em}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #eee;font-size:18px;vertical-align:top}
+th{background:#1d1d1b;color:#fff;font-size:13px}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;color:#5a4a2a;font-size:15px}
+td.a{font-weight:800;font-size:22px;overflow-wrap:anywhere}
+tr.new{animation:hl 2s}
+@keyframes hl{from{background:#fff2b8}to{background:#fff}}
+.sep td{background:#f3e6c4;font-weight:800;font-size:14px}
+.count{font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4);margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div id="team" class="hide">
+  <div class="title" id="tTitle">MUSIC CHALLENGE</div>
+  <div class="who" id="who"></div>
+  <div class="card" id="join">
+    <h2>Vuestro equipo</h2>
+    <form id="jf">
+      <label for="jTeam">Nombre del equipo</label><input id="jTeam" maxlength="40" autocomplete="off" required>
+      <label for="jTable">Número de mesa</label><input id="jTable" inputmode="numeric" maxlength="6" autocomplete="off" required>
+      <button class="btn">Entrar</button>
+    </form>
+  </div>
+  <div class="card hide" id="play">
+    <h2>Vuestra respuesta</h2>
+    <form id="af">
+      <input id="aIn" maxlength="140" autocomplete="off" placeholder="Escribid aquí la respuesta" aria-label="Respuesta">
+      <button class="btn">Enviar</button>
+    </form>
+    <div class="flash" id="flash"></div>
+    <div class="mine" id="mine"></div>
+    <p style="text-align:center;margin:14px 0 0"><button class="btn s" id="edit" type="button">Cambiar equipo o mesa</button></p>
+  </div>
+  <p class="conn" id="tConn"><i></i><span>Conectando…</span></p>
+</div>
+
+<div id="host" class="hide">
+  <div class="bar">
+    <div class="conn" id="hConn"><i></i><span>Conectando…</span></div>
+    <div class="t">
+      <button class="btn s" id="bNext">+ Nueva pregunta</button>
+      <button class="btn s" id="bQr">Ocultar QR</button>
+      <button class="btn s" id="bCsv">Descargar CSV</button>
+      <button class="btn s" id="bClear">Borrar respuestas</button>
+      <button class="btn s" id="bNew">Nueva sala</button>
+    </div>
+  </div>
+  <div class="title" id="hTitle">MUSIC CHALLENGE</div>
+  <div class="top">
+    <div class="qr" id="qrBox"><div id="qr"></div><div class="muted">Código</div><div class="code" id="code"></div><small id="url"></small></div>
+    <div>
+      <div class="count" id="count"></div>
+      <table><thead><tr><th>Hora</th><th>Mesa</th><th>Equipo</th><th>Respuesta</th></tr></thead><tbody id="list"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const x of crypto.getRandomValues(new Uint8Array(n)))s+=a[x%a.length];return s};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const hhmmss=t=>{const d=new Date(t);return d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+','+Math.floor(d.getMilliseconds()/100)};
+function connect(i,subs,onMsg,onState){
+  const c=mqtt.connect(BROKERS[i],{clientId:'vdcs_'+rid(10),clean:true,connectTimeout:7000,reconnectPeriod:2000,keepalive:30});
+  c.on('connect',()=>{onState(true);for(const s of subs)c.subscribe(s,{qos:1})});
+  for(const e of ['reconnect','offline','close','error'])c.on(e,()=>onState(false));
+  c.on('message',(t,p)=>{let m;try{m=JSON.parse(p.toString())}catch(e){return}onMsg(t,m)});
+  return c;
+}
+const conn=(el,on,txt)=>{el.classList.toggle('on',on);el.querySelector('span').textContent=txt};
+const P=new URLSearchParams(location.search);
+if(P.get('sala'))Team(P.get('sala').toUpperCase(),+P.get('b')||0);else Host();
+
+/* ======= MÓVIL ======= */
+function Team(room,b){
+  $('#team').classList.remove('hide');
+  const K='vdcs_t_'+room,T='vdcs/'+room+'/';
+  let me=ls.get(K,{tid:rid(12),team:'',table:''}),sent=ls.get(K+'_s',[]),online=false;const pending={};
+  const cli=connect(b,[T+'ack/'+me.tid,T+'title'],(t,m)=>{
+    if(t.endsWith('/title')){if(m.title)$('#tTitle').textContent=m.title;return}
+    if(m.id&&pending[m.id]){clearInterval(pending[m.id]);delete pending[m.id];const s=sent.find(x=>x.id===m.id);if(s){s.ok=1;ls.set(K+'_s',sent);drawMine()}}
+  },on=>{online=on;conn($('#tConn'),on,on?'Conectado':'Reconectando…')});
+  const show=()=>{const has=me.team&&me.table;$('#join').classList.toggle('hide',!!has);$('#play').classList.toggle('hide',!has);
+    $('#who').textContent=has?me.team+' · Mesa '+me.table:'';if(has)setTimeout(()=>$('#aIn').focus(),50)};
+  const drawMine=()=>{$('#mine').innerHTML=sent.slice(-8).reverse().map(s=>`<div><span>${esc(s.text)}</span><span class="muted">${s.ok?'✓ recibida':'enviando…'}</span></div>`).join('')};
+  $('#jTeam').value=me.team;$('#jTable').value=me.table;
+  $('#jf').onsubmit=e=>{e.preventDefault();const t=$('#jTeam').value.trim(),m=$('#jTable').value.trim();if(!t||!m)return;me.team=t;me.table=m;ls.set(K,me);show()};
+  $('#edit').onclick=()=>{$('#join').classList.remove('hide');$('#play').classList.add('hide');$('#jTeam').focus()};
+  $('#af').onsubmit=e=>{e.preventDefault();const v=$('#aIn').value.trim();if(!v)return;
+    const s={id:rid(10),text:v,ok:0};sent.push(s);ls.set(K+'_s',sent);
+    const msg=JSON.stringify({id:s.id,tid:me.tid,team:me.team,table:me.table,text:v,at:Date.now()});
+    const send=()=>{if(online)cli.publish(T+'ans',msg,{qos:1})};send();pending[s.id]=setInterval(send,3000);
+    $('#aIn').value='';$('#flash').textContent='¡Enviada!';setTimeout(()=>$('#flash').textContent='',1800);drawMine();$('#aIn').focus()};
+  drawMine();show();
+}
+
+/* ======= PRESENTADOR ======= */
+function Host(){
+  $('#host').classList.remove('hide');
+  let S=Object.assign({room:rid(5),broker:0,fixed:false,title:'MUSIC CHALLENGE',q:1,list:[]},ls.get('vdcs_host',{}));
+  const save=()=>ls.set('vdcs_host',S);save();
+  let cli=null,online=false,lastNew=null;
+  const T=()=>'vdcs/'+S.room+'/';
+  const url=()=>location.origin+location.pathname+'?sala='+S.room+(S.broker?'&b='+S.broker:'');
+  function drawQR(){$('#code').textContent=S.room;$('#url').textContent=url();
+    try{const q=qrcode(0,'M');q.addData(url());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){$('#qr').textContent='QR no disponible'}}
+  function start(){
+    let ok=false;
+    const go=i=>{S.broker=i;save();drawQR();
+      cli=connect(i,[T()+'ans'],onMsg,on=>{online=on;conn($('#hConn'),on,on?'Conectado · sala '+S.room:'Reconectando…');
+        if(on){if(!ok){ok=true;if(!S.fixed){S.fixed=true;save()}}cli.publish(T()+'title',JSON.stringify({title:S.title}),{qos:1,retain:true})}});
+      setTimeout(()=>{if(!ok&&!S.fixed&&i+1<BROKERS.length){cli.end(true);go(i+1)}},8000)};
+    go(S.fixed?S.broker:0);
+  }
+  function onMsg(t,m){
+    if(!m.id||!m.tid)return;
+    cli.publish(T()+'ack/'+m.tid,JSON.stringify({id:m.id}),{qos:1});
+    if(S.list.some(x=>x.id===m.id))return;
+    S.list.push({id:m.id,at:Date.now(),team:String(m.team||'').slice(0,40),table:String(m.table||'').slice(0,6),text:String(m.text||'').slice(0,140),q:S.q});
+    save();lastNew=m.id;draw();
+  }
+  function draw(){
+    const rows=[];let prevQ=null;
+    for(const r of [...S.list].reverse()){
+      if(r.q!==prevQ){rows.push(`<tr class="sep"><td colspan="4">Pregunta ${r.q}</td></tr>`);prevQ=r.q}
+      rows.push(`<tr class="${r.id===lastNew?'new':''}"><td class="n">${hhmmss(r.at)}</td><td class="n" style="font-weight:800;color:#1d1d1b;font-size:20px">${esc(r.table)}</td><td>${esc(r.team)}</td><td class="a">${esc(r.text)}</td></tr>`);
+    }
+    if(!rows.length||S.list[S.list.length-1]?.q!==S.q)rows.unshift(`<tr class="sep"><td colspan="4">Pregunta ${S.q} · esperando respuestas</td></tr>`);
+    $('#list').innerHTML=rows.join('');
+    const n=S.list.filter(r=>r.q===S.q).length,teams=new Set(S.list.map(r=>r.tid||r.team+'|'+r.table)).size;
+    $('#count').textContent=`Pregunta ${S.q}: ${n} respuesta${n===1?'':'s'} · ${S.list.length} en total`;
+  }
+  function ask(msg,fn){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9';
+    d.innerHTML=`<div class="card" style="max-width:440px"><p style="margin-top:0;font-size:18px">${esc(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn s" data-k="0">Cancelar</button><button class="btn s" data-k="1" style="background:#1d1d1b;color:#fff">Aceptar</button></div></div>`;
+    d.onclick=e=>{const k=e.target.dataset.k;if(k==null&&e.target!==d)return;d.remove();if(k==='1')fn()};document.body.appendChild(d)}
+  $('#bNext').onclick=()=>{S.q++;save();draw()};
+  $('#bQr').onclick=()=>{const h=$('#qrBox').classList.toggle('hide');$('#bQr').textContent=h?'Mostrar QR':'Ocultar QR';$('.top').style.gridTemplateColumns=h?'1fr':''};
+  $('#bClear').onclick=()=>ask('¿Borrar todas las respuestas recibidas? Los equipos siguen conectados.',()=>{S.list=[];S.q=1;save();draw()});
+  $('#bNew').onclick=()=>ask('¿Crear una sala nueva? Saldrá otro QR y los equipos tendrán que volver a entrar.',()=>{if(cli)cli.end(true);S={room:rid(5),broker:0,fixed:false,title:S.title,q:1,list:[]};save();draw();start()});
+  $('#bCsv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const L=[['Pregunta','Hora','Mesa','Equipo','Respuesta'].map(c).join(';'),...S.list.map(r=>[r.q,hhmmss(r.at),r.table,r.team,r.text].map(c).join(';'))];
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\r\n')],{type:'text/csv'}));a.download='respuestas-'+S.room+'.csv';document.body.appendChild(a);a.click();a.remove()};
+  $('#hTitle').textContent=S.title;draw();start();
+}
+}
+</script>
+</body>
+</html>
