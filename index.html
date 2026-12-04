@@ -50,7 +50,7 @@ label{display:block;font-weight:700;margin:12px 0 4px}
 .qr svg{width:100%;height:auto;display:block}
 .qr small{word-break:break-all;display:block;font-size:12px}
 .code{font-size:32px;font-weight:800;letter-spacing:.1em}
-.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;margin-bottom:14px}
+.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:14px}
 @media(max-width:900px){.ctrl{grid-template-columns:1fr 1fr}}
 .qn{font-weight:800;font-size:26px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .qn button{border:0;background:rgba(0,0,0,.08);border-radius:8px;width:34px;height:34px;cursor:pointer;font-weight:800;font-size:16px}
@@ -82,6 +82,13 @@ tr.new{animation:hl 2s}
 .tcard .nm{font-weight:800;font-size:19px;overflow-wrap:anywhere}
 .tcard .pt{font-weight:800;font-size:28px}
 .tcard.new{animation:hl 2s}
+.qshow{background:#fff;border-radius:18px;padding:16px 22px;margin-bottom:14px;text-align:center}
+.qshow .pr{font-weight:800;color:#8a5a00;font-size:14px}
+.qshow .tx{font-weight:800;font-size:clamp(22px,2.6vw,34px);line-height:1.15}
+.qshow .op{font-size:clamp(17px,1.8vw,22px);font-weight:700;margin-top:6px}
+select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15);border-radius:12px;background:#fff;width:100%}
+.ctrl2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:900px){.ctrl2{grid-template-columns:1fr}}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
 </style>
 </head>
@@ -131,11 +138,15 @@ tr.new{animation:hl 2s}
       </div>
       <div id="vQ" class="hide">
         <div class="card ctrl">
-          <div class="qn"><button id="prev" title="Pregunta anterior">◀</button><span id="qLabel">Pregunta 1</span><button id="nextView" title="Pregunta siguiente">▶</button></div>
-          <div><label for="correct" style="margin-top:0">Respuesta correcta</label><input id="correct" placeholder="Ej.: Fiesta | La fiesta (varias válidas separadas por |)"></div>
+          <div class="qn"><button id="prev" title="Pregunta anterior">◀</button><span id="qLabel">Ronda 1</span><button id="nextView" title="Pregunta siguiente">▶</button></div>
           <div class="clock" id="clock">30<small>segundos</small></div>
           <div id="actions"></div>
+          <div style="grid-column:1/-1" class="ctrl2">
+            <div><label for="pick" style="margin-top:0">Pregunta del guion</label><select id="pick"></select></div>
+            <div><label for="correct" style="margin-top:0">Respuesta correcta <span class="muted" style="font-weight:600">(varias válidas separadas por |)</span></label><input id="correct" placeholder="Sin respuesta fija: marca ✓ / ✗ a mano"></div>
+          </div>
         </div>
+        <div class="qshow" id="qshow"></div>
         <div class="info" id="info"></div>
         <table><thead><tr><th>#</th><th>Mesa</th><th>Equipo</th><th>Respuesta</th><th style="text-align:right">Tiempo</th><th>Estado</th><th>¿Correcta?</th><th style="text-align:right">Puntos</th></tr></thead><tbody id="list"></tbody></table>
       </div>
@@ -161,7 +172,7 @@ const secs=ms=>(ms/1000).toFixed(2).replace('.',',')+' s';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\(.*?\)/g,' ').replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 function check(ans,acc){const a=norm(ans).replace(/ /g,'');if(!a)return 0;let best=0;
-  for(const alt of String(acc||'').split('|')){const b=norm(alt).replace(/ /g,'');if(!b)continue;if(a===b)return 2;
+  const nums=norm(ans).match(/\d+/g)||[];for(const alt of String(acc||'').split('|')){const b=norm(alt).replace(/ /g,'');if(!b)continue;if(a===b)return 2;if(/^\d+$/.test(b)){if(nums.includes(b))return 2;continue}
     if(1-lev(a,b)/Math.max(a.length,b.length)>=.8||(b.length>=5&&a.includes(b)))best=1}return best}
 function connect(i,subs,onMsg,onState){
   const c=mqtt.connect(BROKERS[i],{clientId:'vdcp_'+rid(10),clean:true,connectTimeout:7000,reconnectPeriod:2000,keepalive:30});
@@ -171,6 +182,40 @@ function connect(i,subs,onMsg,onState){
   return c;
 }
 const conn=(el,on,txt)=>{el.classList.toggle('on',on);el.querySelector('span').textContent=txt};
+const BANK=[
+ {p:'Prueba 1 · Slow song',t:'¿Qué canción está sonando?',o:'',a:'Escándalo'},
+ {p:'Prueba 1 · Slow song',t:'¿Qué canción está sonando?',o:'',a:'Bailando'},
+ {p:'Prueba 1 · Slow song',t:'¿Qué canción está sonando?',o:'',a:'Sobreviviré'},
+ {p:'Prueba 1 · Speed song',t:'¿Qué canción está sonando?',o:'',a:'Billie Jean | Billy Jean'},
+ {p:'Prueba 1 · Speed song',t:'¿Qué canción está sonando?',o:'',a:'Nochentera'},
+ {p:'Prueba 1 · Reverse song',t:'¿Qué canción está sonando al revés?',o:'',a:'Fiesta'},
+ {p:'Prueba 1 · Reverse song',t:'¿Qué canción está sonando al revés?',o:'',a:'Shakira Bzrp Music Sessions 53 | Music Sessions 53 | Session 53 | Shakira y Bizarrap | Shakira Bizarrap | Bizarrap | Shakira'},
+ {p:'Prueba 2 · La música es la pista',t:'«Despacito»: ¿Qué gritan las olas de Puerto Rico?',o:'',a:'Ay bendito | Bendito'},
+ {p:'Prueba 2 · La música es la pista',t:'«Años 80»: ¿Qué tipo de literatura lee nuestro protagonista?',o:'',a:'Cómics de ciencia ficción | Ciencia ficción | Cómics de ciencia-ficción'},
+ {p:'Prueba 2 · La música es la pista',t:'«Mediterráneo»: ¿Dónde quiere ser enterrado?',o:'',a:'En la ladera de un monte entre la playa y el cielo | En la ladera de un monte | Ladera de un monte | Entre la playa y el cielo'},
+ {p:'Prueba 2 · La música es la pista',t:'«Como Camarón»: ¿Cuántas horas lleva durmiendo?',o:'',a:'10 | diez | diez horas'},
+ {p:'Prueba 2 · La música es la pista',t:'«Cadillac solitario»: ¿Qué bebida consume el protagonista?',o:'',a:'Martini'},
+ {p:'Prueba 2 · La música es la pista',t:'«Bailar pegados»: Habitan en el mar…',o:'',a:'Delfines'},
+ {p:'Prueba 2 · La música es la pista',t:'«La Gozadera»: ¿Qué país se ha colado en la canción?',o:'',a:'El Salvador | Salvador'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 👶 👆 ➕ ⏰',o:'',a:'Baby One More Time | Baby one more time Britney | Baby'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? ✏️ ⚡ 🌞',o:'',a:'Rayando el sol'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🎆 🎇 🎆 🎇',o:'',a:'Fireworks | Firework'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🥣 ❄️',o:'',a:'Sopa fría'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🏄 🇺🇸',o:'',a:'Surfin USA | Surfing USA'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🌈 🎶 🇲🇽',o:'',a:'Cielito lindo'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🐴 😎 💃',o:'',a:'Gangnam Style | Gangnam'},
+ {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Saturday Night'},
+ {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Mayonesa'},
+ {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Follow the leader'},
+ {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Stayin Alive | Staying Alive'},
+ {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Grease | You\'re the one that I want | Greased Lightning'},
+ {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Aserejé | Ketchup'},
+ {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'YMCA | Y M C A'},
+ {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'El baile del serrucho | Serrucho'},
+ {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'La mujer del pelotero | Pelotero'},
+ {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Macarena'},
+ {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Single Ladies'}
+];
 const P=new URLSearchParams(location.search);
 if(P.get('sala'))Team(P.get('sala').toUpperCase(),+P.get('b')||0);else Host();
 
@@ -192,7 +237,7 @@ function Team(room,b){
     if(!st||!st.open){play.innerHTML=`<h2>¡Preparados!</h2><p class="big">Esperad a que empiece la siguiente canción.</p>${editBtn()}`;bindEdit();return}
     const s=sent[st.key];
     if(s){play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2>Respuesta enviada</h2><p class="big">«${esc(s.text)}»</p><p style="text-align:center">${s.ok===1?'✓ Recibida':s.ok===2?'La pregunta ya estaba cerrada':'Enviando…'}</p>`;return}
-    play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><div class="tclock" id="tc"></div>
+    play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2 style="margin:4px 0">${esc(st.text||'')}</h2>${st.opts?`<p style="text-align:center;font-weight:700;margin:0 0 6px">${esc(st.opts)}</p>`:''}<div class="tclock" id="tc"></div>
       <form id="af"><input id="aIn" maxlength="140" autocomplete="off" placeholder="Escribid aquí la respuesta" aria-label="Respuesta"><button class="btn">Enviar</button></form>
       <p class="muted" style="text-align:center;font-size:13px;margin-bottom:0">Solo cuenta la primera respuesta. ¡Rápido!</p>`;
     const up=()=>{const l=st.dur*1000-(performance.now()-localStart),tc=$('#tc');if(!tc)return;if(l>0){tc.textContent=Math.ceil(l/1000);tc.classList.remove('over')}else{tc.textContent='¡Tiempo! Ya no puntúa';tc.classList.add('over')}};
@@ -213,9 +258,9 @@ function Team(room,b){
 /* ================= PRESENTADOR ================= */
 function Host(){
   $('#host').classList.remove('hide');
-  const DEF={room:rid(5),broker:0,fixed:false,title:'MUSIC CHALLENGE',dur:30,podium:[5,4,3,2,1],rest:1,preset:[],teams:{},qs:[{correct:'',startAt:0,closed:false,ans:[]}],cur:0,view:0};
-  let S=Object.assign({},DEF,ls.get('vdcp_host',{}));
-  const save=()=>ls.set('vdcp_host',S);
+  const DEF={room:rid(5),broker:0,fixed:false,title:'MUSIC CHALLENGE',dur:30,podium:[5,4,3,2,1],rest:1,bank:BANK,teams:{},qs:[{b:0,correct:BANK[0].a,startAt:0,closed:false,ans:[]}],cur:0,view:0};
+  let S=Object.assign({},DEF,ls.get('vdcp3_host',{}));
+  const save=()=>ls.set('vdcp3_host',S);
   let cli=null,online=false,lastNew=null,lastTeam=null,tick=null,screen=(S.qs.some(q=>q.startAt)||S.cur>0)?'q':'lobby';
   const T=()=>'vdcp/'+S.room+'/';
   const url=()=>location.origin+location.pathname+'?sala='+S.room+(S.broker?'&b='+S.broker:'');
@@ -223,8 +268,9 @@ function Host(){
   const isOpen=()=>Q().startAt&&!Q().closed;
   const key=()=>S.cur+'_'+Q().startAt;
   const pub=(sub,o,r)=>{if(cli&&online)cli.publish(T()+sub,JSON.stringify(o),{qos:1,retain:!!r})};
-  const publishState=()=>pub('state',{title:S.title,q:S.cur+1,open:!!isOpen(),key:key(),dur:S.dur,elapsed:Q().startAt?Date.now()-Q().startAt:0},true);
-  for(let i=0;i<S.qs.length;i++)if(S.preset[i]&&!S.qs[i].correct)S.qs[i].correct=S.preset[i];
+  const publishState=()=>pub('state',{title:S.title,q:S.cur+1,text:B(Q()).t,opts:B(Q()).o,open:!!isOpen(),key:key(),dur:S.dur,elapsed:Q().startAt?Date.now()-Q().startAt:0},true);
+  if(!Array.isArray(S.bank)||!S.bank.length)S.bank=BANK;S.qs.forEach(q=>{if(q.b==null){q.b=0}});
+  const B=q=>S.bank[q.b]||{p:'',t:'¿Qué canción está sonando?',o:'',a:''};
 
   /* puntos de una pregunta: solo cuenta la primera respuesta de cada equipo */
   function score(q){
@@ -270,7 +316,7 @@ function Host(){
   /* acciones */
   function begin(){const q=Q();q.startAt=Date.now();q.closed=false;q.ans=[];S.view=S.cur;save();publishState();draw();runTick()}
   function close(){Q().closed=true;save();publishState();draw()}
-  function next(){if(isOpen())Q().closed=true;S.cur=S.qs.length;S.qs.push({correct:S.preset[S.cur]||'',startAt:0,closed:false,ans:[]});S.view=S.cur;save();publishState();draw()}
+  function next(){if(isOpen())Q().closed=true;const nb=Math.min(Q().b+1,S.bank.length-1);S.cur=S.qs.length;S.qs.push({b:nb,correct:S.bank[nb].a,startAt:0,closed:false,ans:[]});S.view=S.cur;save();publishState();draw()}
   function runTick(){clearInterval(tick);let n=0;tick=setInterval(()=>{if(!isOpen()){clearInterval(tick);return}if(S.view===S.cur&&screen==='q')drawClock();if(++n%12===0)publishState()},200)}
   function drawClock(){
     const q=S.qs[S.view],el=$('#clock');
@@ -287,7 +333,13 @@ function Host(){
     if(screen==='rank'){drawRank();return}
     if(screen==='lobby'){drawLobby();return}
     const q=S.qs[S.view],live=S.view===S.cur;
-    $('#qLabel').textContent='Pregunta '+(S.view+1);
+    $('#qLabel').textContent='Ronda '+(S.view+1);
+    const used=new Set(S.qs.filter(x=>x.startAt).map(x=>x.b));let og='',html='';
+    S.bank.forEach((it,i)=>{if(it.p!==og){if(og)html+='</optgroup>';og=it.p;html+=`<optgroup label="${esc(it.p)}">`}
+      const short=it.t==='¿Qué canción está sonando?'||it.t.startsWith('¿Qué canción')?it.t+' → '+(it.a.split('|')[0]||'?'):it.t;
+      html+=`<option value="${i}"${i===q.b?' selected':''}>${used.has(i)?'✓ ':''}${i+1}. ${esc(short.length>90?short.slice(0,88)+'…':short)}</option>`});
+    $('#pick').innerHTML=html+'</optgroup>';$('#pick').disabled=!live||!!q.startAt;
+    const it=B(q);$('#qshow').innerHTML=`<div class="pr">${esc(it.p)}</div><div class="tx">${esc(it.t)}</div>${it.o?`<div class="op">${esc(it.o)}</div>`:''}`;
     $('#prev').disabled=S.view===0;$('#nextView').disabled=S.view>=S.cur;
     if(document.activeElement!==$('#correct'))$('#correct').value=q.correct||'';
     const act=$('#actions');
@@ -300,10 +352,10 @@ function Host(){
     drawClock();
     const sc=score(q),rows=[...q.ans].sort((a,b)=>a.ms-b.ms);let pos=0;
     $('#list').innerHTML=rows.length?rows.map(a=>{const r=sc.get(a.id);if(!r.dup)pos++;
-      const st=r.dup?'<span class="tag wait">2ª respuesta, no cuenta</span>':r.late?'<span class="tag late">Fuera de tiempo</span>':!q.correct&&a.ov==null?'<span class="tag wait">Falta respuesta correcta</span>':r.good?(a.ov==null&&r.auto===1?'<span class="tag fz">Parecida · revisar</span>':'<span class="tag ok">Correcta</span>'):'<span class="tag ko">Incorrecta</span>';
+      const st=r.dup?'<span class="tag wait">2ª respuesta, no cuenta</span>':r.late?'<span class="tag late">Fuera de tiempo</span>':!q.correct&&a.ov==null?'<span class="tag wait">Márcala a mano ✓ / ✗</span>':r.good?(a.ov==null&&r.auto===1?'<span class="tag ok">Correcta (con faltas)</span>':'<span class="tag ok">Correcta</span>'):'<span class="tag ko">Incorrecta</span>';
       return `<tr class="${a.id===lastNew?'new':''}${r.dup?' dup':''}"><td class="n">${r.dup?'':pos}</td><td class="n" style="text-align:left;font-weight:800;font-size:20px">${esc(a.table)}</td><td>${esc(a.team)}</td><td class="a">${esc(a.text)}</td><td class="n">${secs(a.ms)}</td><td>${st}</td>
       <td><span class="tg"><button data-ov="${a.id}" data-v="1" class="${r.good?'a1':''}" title="Marcar correcta">✓</button><button data-ov="${a.id}" data-v="0" class="${!r.good?'a0':''}" title="Marcar incorrecta">✗</button></span></td><td class="p">${r.pts}</td></tr>`}).join('')
-      :`<tr><td colspan="8" class="muted" style="text-align:center;padding:20px">${q.startAt?'Esperando respuestas…':'Escribe la respuesta correcta y pulsa «Empezar» cuando suene la canción.'}</td></tr>`;
+      :`<tr><td colspan="8" class="muted" style="text-align:center;padding:20px">${q.startAt?'Esperando respuestas…':'Elige la pregunta del guion y pulsa «Empezar» cuando suene la canción.'}</td></tr>`;
     const firsts=rows.filter(a=>!sc.get(a.id).dup).length,teams=Object.keys(S.teams).length;
     $('#info').textContent=`${firsts} de ${teams} equipos han respondido · ${rows.filter(a=>sc.get(a.id).pts>0).length} puntúan`;
   }
@@ -320,8 +372,9 @@ function Host(){
     const played=S.qs.filter(q=>q.startAt).length;$('#rInfo').textContent=`Tras ${played} pregunta${played===1?'':'s'} · ${list.length} equipos`;
   }
   function modal(html,onOk){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="card" style="max-width:640px;width:100%">${html}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn s" data-k="0">Cancelar</button><button class="btn s" data-k="1" style="background:#1d1d1b;color:#fff">Aceptar</button></div></div>`;
-    d.onclick=e=>{const k=e.target.dataset.k;if(k==null&&e.target!==d)return;if(k==='1'&&onOk(d)===false)return;d.remove()};document.body.appendChild(d)}
+    d.onclick=e=>{if(e.target.id==='mReset'){d.querySelector('#mPre').value=BANK.map(x=>[x.p,x.t,x.o,x.a].join(' ; ')).join('\n');return}const k=e.target.dataset.k;if(k==null&&e.target!==d)return;if(k==='1'&&onOk(d)===false)return;d.remove()};document.body.appendChild(d)}
 
+  $('#pick').onchange=e=>{const q=S.qs[S.view];if(q.startAt)return;q.b=+e.target.value;q.correct=S.bank[q.b].a;save();publishState();draw()};
   $('#correct').oninput=e=>{S.qs[S.view].correct=e.target.value;save();draw()};
   $('#list').onclick=e=>{const id=e.target.dataset.ov;if(!id)return;const q=S.qs[S.view],a=q.ans.find(x=>x.id===id);const v=e.target.dataset.v==='1';const auto=check(a.text,q.correct)>0;a.ov=(v===auto&&q.correct)?null:v;save();draw()};
   $('#prev').onclick=()=>{if(S.view>0){S.view--;save();draw()}};
@@ -330,21 +383,23 @@ function Host(){
   $('#bTeams').onclick=()=>go('lobby');$('#bQuest').onclick=()=>go('q');$('#bView').onclick=()=>go('rank');$('#lStart').onclick=()=>go('q');
   $('#bQr').onclick=()=>{const h=$('#qrBox').classList.toggle('hide');$('#top').classList.toggle('noqr',h);$('#bQr').textContent=h?'Mostrar QR':'Ocultar QR'};
   $('#bSet').onclick=()=>modal(`<h2 style="margin:0 0 6px">Respuestas y ajustes</h2>
-    <label for="mPre">Respuestas correctas, una por línea en orden de canción (varias válidas separadas por |)</label>
-    <textarea id="mPre" rows="8" style="font-size:16px" placeholder="Fiesta&#10;Bohemian Rhapsody | Bohemian&#10;Macarena">${esc(S.preset.join('\n'))}</textarea>
+    <label for="mPre">Preguntas del guion, una por línea: <b>Prueba ; Pregunta ; Opciones ; Respuesta</b> (varias respuestas válidas separadas por |)</label>
+    <textarea id="mPre" rows="10" style="font-size:14px;white-space:pre;overflow:auto">${esc(S.bank.map(x=>[x.p,x.t,x.o,x.a].join(' ; ')).join('\n'))}</textarea>
+    <p style="margin:6px 0 0"><button class="btn s" type="button" id="mReset">Volver al guion original</button></p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
       <div><label for="mDur">Segundos por pregunta</label><input id="mDur" type="number" min="5" value="${S.dur}"></div>
       <div><label for="mPod">Puntos a los más rápidos</label><input id="mPod" value="${S.podium.join(', ')}"></div>
       <div><label for="mRest">Resto de aciertos en tiempo</label><input id="mRest" type="number" min="0" value="${S.rest}"></div>
       <div><label for="mTit">Título</label><input id="mTit" value="${esc(S.title)}"></div></div>`,d=>{
-      S.preset=d.querySelector('#mPre').value.split(/\r?\n/).map(x=>x.trim());while(S.preset.length&&!S.preset[S.preset.length-1])S.preset.pop();
-      S.qs.forEach((q,i)=>{if(S.preset[i]&&!q.ans.length&&!q.startAt)q.correct=S.preset[i];else if(S.preset[i]&&!q.correct)q.correct=S.preset[i]});
+      const nb=d.querySelector('#mPre').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const f=l.split(';').map(x=>x.trim());
+        return f.length>=4?{p:f[0],t:f[1],o:f[2],a:f.slice(3).join(';')}:f.length===3?{p:f[0],t:f[1],o:'',a:f[2]}:f.length===2?{p:'',t:f[0],o:'',a:f[1]}:{p:'',t:'¿Qué canción está sonando?',o:'',a:f[0]}});
+      if(nb.length){S.bank=nb;S.qs.forEach(q=>{if(q.b>=nb.length)q.b=nb.length-1;if(!q.startAt)q.correct=nb[q.b].a})}
       S.dur=Math.max(5,+d.querySelector('#mDur').value||30);S.podium=d.querySelector('#mPod').value.split(/[,; ]+/).map(Number).filter(n=>isFinite(n)&&n>=0);
       S.rest=Math.max(0,+d.querySelector('#mRest').value||0);S.title=d.querySelector('#mTit').value.trim()||'MUSIC CHALLENGE';$('#hTitle').textContent=S.title;save();publishState();draw()});
-  $('#bNew').onclick=()=>modal('<p style="margin:0;font-size:18px">¿Empezar un concurso nuevo? Se borran respuestas y puntos, y sale otro QR (los equipos vuelven a entrar). Las respuestas correctas preparadas se mantienen.</p>',()=>{
-    if(cli)cli.end(true);screen='lobby';S=Object.assign({},DEF,{title:S.title,dur:S.dur,podium:S.podium,rest:S.rest,preset:S.preset,room:rid(5),teams:{},qs:[{correct:S.preset[0]||'',startAt:0,closed:false,ans:[]}]});save();draw();start()});
-  $('#bCsv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const L=[['Pregunta','Mesa','Equipo','Respuesta','Tiempo (s)','Correcta','Puntos'].map(c).join(';')];
-    S.qs.forEach((q,i)=>{const sc=score(q);for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){const r=sc.get(a.id);L.push([i+1,a.table,a.team,a.text,(a.ms/1000).toFixed(2).replace('.',','),r.good?'Sí':'No',r.pts].map(c).join(';'))}});
+  $('#bNew').onclick=()=>modal('<p style="margin:0;font-size:18px">¿Empezar un concurso nuevo? Se borran respuestas y puntos, y sale otro QR (los equipos vuelven a entrar). Las preguntas del guion se mantienen.</p>',()=>{
+    if(cli)cli.end(true);screen='lobby';S=Object.assign({},DEF,{title:S.title,dur:S.dur,podium:S.podium,rest:S.rest,bank:S.bank,room:rid(5),teams:{},qs:[{b:0,correct:S.bank[0].a,startAt:0,closed:false,ans:[]}]});save();draw();start()});
+  $('#bCsv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const L=[['Ronda','Pregunta','Mesa','Equipo','Respuesta','Tiempo (s)','Correcta','Puntos'].map(c).join(';')];
+    S.qs.forEach((q,i)=>{const sc=score(q);for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){const r=sc.get(a.id);L.push([i+1,B(q).t,a.table,a.team,a.text,(a.ms/1000).toFixed(2).replace('.',','),r.good?'Sí':'No',r.pts].map(c).join(';'))}});
     L.push('');L.push(['Posición','Mesa','Equipo','Total'].map(c).join(';'));totals().forEach((r,i)=>L.push([i+1,r.table,r.team,r.p].map(c).join(';')));
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\r\n')],{type:'text/csv'}));a.download='concurso-'+S.room+'.csv';document.body.appendChild(a);a.click();a.remove()};
   document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='Enter'||e.key===' '){if(screen==='lobby'){e.preventDefault();go('q');return}if(screen!=='q')return;const b=$('#aStart')||$('#aClose')||$('#aNext');if(b){e.preventDefault();b.click()}}});
