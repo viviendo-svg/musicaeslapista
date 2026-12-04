@@ -6,7 +6,7 @@
 <title>Music Challenge</title>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1d1d1b;--ok:#1f8a3b}
+:root{--ink:#1d1d1b;--ok:#1f8a3b;--ko:#c0352b;--late:#8a7a5a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;font:16px/1.45 "Open Sans",Calibri,Arial,sans-serif;color:var(--ink);background:#c98a1c;min-height:100vh}
 .bg{position:fixed;inset:0;z-index:-1;background:
@@ -14,12 +14,16 @@ body{margin:0;font:16px/1.45 "Open Sans",Calibri,Arial,sans-serif;color:var(--in
  repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,236,170,.55) 0deg .8deg,rgba(255,236,170,0) .8deg 3deg),
  radial-gradient(circle at 50% 40%,#f7d36a 0,#e3a937 55%,#9a6418 100%)}
 .hide{display:none!important}
-.title{color:#fff;font-weight:800;font-size:clamp(24px,4vw,40px);text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.35);margin:18px 0 6px}
+.title{color:#fff;font-weight:800;font-size:clamp(24px,4vw,40px);text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.35);margin:14px 0 6px}
 .card{background:rgba(255,255,255,.92);border-radius:22px;box-shadow:0 10px 40px rgba(90,50,0,.25);padding:22px}
-input{width:100%;font:inherit;font-size:20px;padding:14px;border:2px solid rgba(0,0,0,.15);border-radius:12px;background:#fff;text-align:center}
-label{display:block;font-weight:700;margin:12px 0 4px;text-align:left}
+input,textarea{width:100%;font:inherit;font-size:20px;padding:12px 14px;border:2px solid rgba(0,0,0,.15);border-radius:12px;background:#fff}
+#team input{text-align:center}
+label{display:block;font-weight:700;margin:12px 0 4px}
 .btn{border:0;border-radius:14px;padding:14px 20px;font:inherit;font-weight:800;font-size:20px;cursor:pointer;background:#1d1d1b;color:#fff;width:100%;margin-top:14px;min-height:48px}
-.btn.s{width:auto;font-size:14px;padding:8px 14px;min-height:36px;margin:0;background:rgba(255,255,255,.85);color:#1d1d1b}
+.btn.s{width:auto;font-size:14px;padding:8px 14px;min-height:38px;margin:0;background:rgba(255,255,255,.85);color:#1d1d1b}
+.btn.go{width:auto;margin:0;font-size:18px;padding:12px 22px}
+.btn.go.red{background:var(--ko)}
+.btn:disabled{opacity:.4;cursor:default}
 .btn:focus-visible,input:focus-visible{outline:3px solid #1d1d1b;outline-offset:2px}
 .conn{font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);text-align:center}
 .conn i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#c33;margin-right:6px}
@@ -31,34 +35,53 @@ label{display:block;font-weight:700;margin:12px 0 4px;text-align:left}
 #team{max-width:520px;margin:0 auto;padding:0 16px 30px}
 #team h2{margin:0 0 4px;font-size:24px;text-align:center}
 .who{text-align:center;color:#fff;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.4);margin-bottom:12px}
-.flash{text-align:center;font-weight:800;color:var(--ok);min-height:24px;margin-top:10px}
-.mine{margin-top:14px;font-size:15px}
-.mine div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #eee;padding:6px 0}
+.tclock{text-align:center;font-size:54px;font-weight:800;line-height:1.1}
+.tclock.over{font-size:22px;color:var(--ko)}
+.big{font-size:22px;text-align:center;font-weight:700}
 
 /* presentador */
-#host{padding:0 3vw 30px}
+#host{padding:0 2.5vw 30px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 0}
 .bar .t{display:flex;gap:8px;flex-wrap:wrap}
-.top{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start}
+.top{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:20px;align-items:start}
+.top.noqr{grid-template-columns:1fr}
 @media(max-width:800px){.top{grid-template-columns:1fr}}
 .qr{background:#fff;border-radius:18px;padding:12px;text-align:center}
 .qr svg{width:100%;height:auto;display:block}
 .qr small{word-break:break-all;display:block;font-size:12px}
-.code{font-size:34px;font-weight:800;letter-spacing:.1em}
+.code{font-size:32px;font-weight:800;letter-spacing:.1em}
+.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;margin-bottom:14px}
+@media(max-width:900px){.ctrl{grid-template-columns:1fr 1fr}}
+.qn{font-weight:800;font-size:26px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.qn button{border:0;background:rgba(0,0,0,.08);border-radius:8px;width:34px;height:34px;cursor:pointer;font-weight:800;font-size:16px}
+.clock{font-size:56px;font-weight:800;min-width:150px;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+.clock small{display:block;font-size:13px;font-weight:700;color:#5a4a2a}
+.clock.warn{color:var(--ko)}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #eee;font-size:18px;vertical-align:top}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #eee;font-size:17px;vertical-align:middle}
 th{background:#1d1d1b;color:#fff;font-size:13px}
-td.n{white-space:nowrap;font-variant-numeric:tabular-nums;color:#5a4a2a;font-size:15px}
-td.a{font-weight:800;font-size:22px;overflow-wrap:anywhere}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+td.a{font-weight:800;font-size:20px;overflow-wrap:anywhere}
+td.p{font-weight:800;font-size:24px;text-align:right}
+tr.dup td{opacity:.45}
 tr.new{animation:hl 2s}
 @keyframes hl{from{background:#fff2b8}to{background:#fff}}
-.sep td{background:#f3e6c4;font-weight:800;font-size:14px}
-.count{font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4);margin:0 0 8px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.tag.ok{background:#dff3e4;color:var(--ok)}.tag.ko{background:#fbe1de;color:var(--ko)}.tag.late{background:#eee6d6;color:var(--late)}.tag.fz{background:#fff2c4;color:#8a5a00}.tag.wait{background:#eee;color:#555}
+.tg{display:inline-flex;gap:4px}
+.tg button{border:2px solid #ddd;background:#fff;border-radius:8px;width:34px;height:30px;cursor:pointer;font-weight:800}
+.tg button.a1{background:var(--ok);border-color:var(--ok);color:#fff}
+.tg button.a0{background:var(--ko);border-color:var(--ko);color:#fff}
+.info{font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4);margin:0 0 8px}
+.rk td{font-size:22px;font-weight:800}
+.rk tr:first-child td{background:#fff6d4}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
 </style>
 </head>
 <body>
 <div class="bg"></div>
 
+<!-- ============ MÓVIL ============ -->
 <div id="team" class="hide">
   <div class="title" id="tTitle">MUSIC CHALLENGE</div>
   <div class="who" id="who"></div>
@@ -70,36 +93,40 @@ tr.new{animation:hl 2s}
       <button class="btn">Entrar</button>
     </form>
   </div>
-  <div class="card hide" id="play">
-    <h2>Vuestra respuesta</h2>
-    <form id="af">
-      <input id="aIn" maxlength="140" autocomplete="off" placeholder="Escribid aquí la respuesta" aria-label="Respuesta">
-      <button class="btn">Enviar</button>
-    </form>
-    <div class="flash" id="flash"></div>
-    <div class="mine" id="mine"></div>
-    <p style="text-align:center;margin:14px 0 0"><button class="btn s" id="edit" type="button">Cambiar equipo o mesa</button></p>
-  </div>
+  <div class="card hide" id="play"></div>
   <p class="conn" id="tConn"><i></i><span>Conectando…</span></p>
 </div>
 
+<!-- ============ PRESENTADOR ============ -->
 <div id="host" class="hide">
   <div class="bar">
     <div class="conn" id="hConn"><i></i><span>Conectando…</span></div>
     <div class="t">
-      <button class="btn s" id="bNext">+ Nueva pregunta</button>
+      <button class="btn s" id="bView">Ver clasificación</button>
       <button class="btn s" id="bQr">Ocultar QR</button>
+      <button class="btn s" id="bSet">Respuestas y ajustes</button>
       <button class="btn s" id="bCsv">Descargar CSV</button>
-      <button class="btn s" id="bClear">Borrar respuestas</button>
-      <button class="btn s" id="bNew">Nueva sala</button>
+      <button class="btn s" id="bNew">Nuevo concurso</button>
     </div>
   </div>
   <div class="title" id="hTitle">MUSIC CHALLENGE</div>
-  <div class="top">
+  <div class="top" id="top">
     <div class="qr" id="qrBox"><div id="qr"></div><div class="muted">Código</div><div class="code" id="code"></div><small id="url"></small></div>
     <div>
-      <div class="count" id="count"></div>
-      <table><thead><tr><th>Hora</th><th>Mesa</th><th>Equipo</th><th>Respuesta</th></tr></thead><tbody id="list"></tbody></table>
+      <div id="vQ">
+        <div class="card ctrl">
+          <div class="qn"><button id="prev" title="Pregunta anterior">◀</button><span id="qLabel">Pregunta 1</span><button id="nextView" title="Pregunta siguiente">▶</button></div>
+          <div><label for="correct" style="margin-top:0">Respuesta correcta</label><input id="correct" placeholder="Ej.: Fiesta | La fiesta (varias válidas separadas por |)"></div>
+          <div class="clock" id="clock">30<small>segundos</small></div>
+          <div id="actions"></div>
+        </div>
+        <div class="info" id="info"></div>
+        <table><thead><tr><th>#</th><th>Mesa</th><th>Equipo</th><th>Respuesta</th><th style="text-align:right">Tiempo</th><th>Estado</th><th>¿Correcta?</th><th style="text-align:right">Puntos</th></tr></thead><tbody id="list"></tbody></table>
+      </div>
+      <div id="vR" class="hide">
+        <div class="card" style="text-align:center;margin-bottom:12px"><h2 style="margin:0;font-size:34px">Clasificación</h2><div class="muted" id="rInfo"></div></div>
+        <table class="rk"><thead><tr><th>Pos.</th><th>Mesa</th><th>Equipo</th><th style="text-align:right">Puntos</th></tr></thead><tbody id="rank"></tbody></table>
+      </div>
     </div>
   </div>
 </div>
@@ -113,9 +140,15 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const x of crypto.getRandomValues(new Uint8Array(n)))s+=a[x%a.length];return s};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const hhmmss=t=>{const d=new Date(t);return d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+','+Math.floor(d.getMilliseconds()/100)};
+const secs=ms=>(ms/1000).toFixed(2).replace('.',',')+' s';
+/* Comparar respuestas: sin mayúsculas, tildes ni signos, y tolera pequeñas erratas */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\(.*?\)/g,' ').replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function check(ans,acc){const a=norm(ans).replace(/ /g,'');if(!a)return 0;let best=0;
+  for(const alt of String(acc||'').split('|')){const b=norm(alt).replace(/ /g,'');if(!b)continue;if(a===b)return 2;
+    if(1-lev(a,b)/Math.max(a.length,b.length)>=.8||(b.length>=5&&a.includes(b)))best=1}return best}
 function connect(i,subs,onMsg,onState){
-  const c=mqtt.connect(BROKERS[i],{clientId:'vdcs_'+rid(10),clean:true,connectTimeout:7000,reconnectPeriod:2000,keepalive:30});
+  const c=mqtt.connect(BROKERS[i],{clientId:'vdcp_'+rid(10),clean:true,connectTimeout:7000,reconnectPeriod:2000,keepalive:30});
   c.on('connect',()=>{onState(true);for(const s of subs)c.subscribe(s,{qos:1})});
   for(const e of ['reconnect','offline','close','error'])c.on(e,()=>onState(false));
   c.on('message',(t,p)=>{let m;try{m=JSON.parse(p.toString())}catch(e){return}onMsg(t,m)});
@@ -125,76 +158,171 @@ const conn=(el,on,txt)=>{el.classList.toggle('on',on);el.querySelector('span').t
 const P=new URLSearchParams(location.search);
 if(P.get('sala'))Team(P.get('sala').toUpperCase(),+P.get('b')||0);else Host();
 
-/* ======= MÓVIL ======= */
+/* ================= MÓVIL ================= */
 function Team(room,b){
   $('#team').classList.remove('hide');
-  const K='vdcs_t_'+room,T='vdcs/'+room+'/';
-  let me=ls.get(K,{tid:rid(12),team:'',table:''}),sent=ls.get(K+'_s',[]),online=false;const pending={};
-  const cli=connect(b,[T+'ack/'+me.tid,T+'title'],(t,m)=>{
-    if(t.endsWith('/title')){if(m.title)$('#tTitle').textContent=m.title;return}
-    if(m.id&&pending[m.id]){clearInterval(pending[m.id]);delete pending[m.id];const s=sent.find(x=>x.id===m.id);if(s){s.ok=1;ls.set(K+'_s',sent);drawMine()}}
+  const K='vdcp_t_'+room,T='vdcp/'+room+'/';
+  let me=ls.get(K,{tid:rid(12),team:'',table:''}),sent=ls.get(K+'_s',{}),online=false,st=null,localStart=0,curKey=null,tmr=null,retry=null;
+  const cli=connect(b,[T+'state',T+'ack/'+me.tid],(t,m)=>{
+    if(t===T+'state'){st=m;if(m.title)$('#tTitle').textContent=m.title;
+      if(m.open&&m.key!==curKey){curKey=m.key;localStart=performance.now()-Math.max(0,+m.elapsed||0)}draw();return}
+    if(m.key&&sent[m.key]){sent[m.key].ok=m.late?2:1;ls.set(K+'_s',sent);clearInterval(retry);draw()}
   },on=>{online=on;conn($('#tConn'),on,on?'Conectado':'Reconectando…')});
-  const show=()=>{const has=me.team&&me.table;$('#join').classList.toggle('hide',!!has);$('#play').classList.toggle('hide',!has);
-    $('#who').textContent=has?me.team+' · Mesa '+me.table:'';if(has)setTimeout(()=>$('#aIn').focus(),50)};
-  const drawMine=()=>{$('#mine').innerHTML=sent.slice(-8).reverse().map(s=>`<div><span>${esc(s.text)}</span><span class="muted">${s.ok?'✓ recibida':'enviando…'}</span></div>`).join('')};
+  function draw(){
+    clearInterval(tmr);
+    const has=me.team&&me.table;$('#join').classList.toggle('hide',!!has);$('#play').classList.toggle('hide',!has);
+    $('#who').textContent=has?me.team+' · Mesa '+me.table:'';if(!has)return;
+    const play=$('#play');
+    if(!st||!st.open){play.innerHTML=`<h2>¡Preparados!</h2><p class="big">Esperad a que empiece la siguiente canción.</p>${editBtn()}`;bindEdit();return}
+    const s=sent[st.key];
+    if(s){play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2>Respuesta enviada</h2><p class="big">«${esc(s.text)}»</p><p style="text-align:center">${s.ok===1?'✓ Recibida':s.ok===2?'La pregunta ya estaba cerrada':'Enviando…'}</p>`;return}
+    play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><div class="tclock" id="tc"></div>
+      <form id="af"><input id="aIn" maxlength="140" autocomplete="off" placeholder="Escribid aquí la respuesta" aria-label="Respuesta"><button class="btn">Enviar</button></form>
+      <p class="muted" style="text-align:center;font-size:13px;margin-bottom:0">Solo cuenta la primera respuesta. ¡Rápido!</p>`;
+    const up=()=>{const l=st.dur*1000-(performance.now()-localStart),tc=$('#tc');if(!tc)return;if(l>0){tc.textContent=Math.ceil(l/1000);tc.classList.remove('over')}else{tc.textContent='¡Tiempo! Ya no puntúa';tc.classList.add('over')}};
+    up();tmr=setInterval(up,200);setTimeout(()=>$('#aIn')&&$('#aIn').focus(),50);
+    $('#af').onsubmit=e=>{e.preventDefault();const v=$('#aIn').value.trim();if(!v)return;
+      const key=st.key,ms=Math.round(performance.now()-localStart);sent[key]={text:v,ok:0};ls.set(K+'_s',sent);
+      const msg=JSON.stringify({tid:me.tid,team:me.team,table:me.table,key,text:v,ms});
+      const send=()=>{if(online)cli.publish(T+'ans',msg,{qos:1})};send();clearInterval(retry);retry=setInterval(()=>{if(sent[key].ok)clearInterval(retry);else send()},3000);draw()};
+  }
+  const editBtn=()=>'<p style="text-align:center;margin:14px 0 0"><button class="btn s" id="edit" type="button">Cambiar equipo o mesa</button></p>';
+  const bindEdit=()=>{const e=$('#edit');if(e)e.onclick=()=>{$('#join').classList.remove('hide');$('#play').classList.add('hide');$('#jTeam').focus()}};
   $('#jTeam').value=me.team;$('#jTable').value=me.table;
-  $('#jf').onsubmit=e=>{e.preventDefault();const t=$('#jTeam').value.trim(),m=$('#jTable').value.trim();if(!t||!m)return;me.team=t;me.table=m;ls.set(K,me);show()};
-  $('#edit').onclick=()=>{$('#join').classList.remove('hide');$('#play').classList.add('hide');$('#jTeam').focus()};
-  $('#af').onsubmit=e=>{e.preventDefault();const v=$('#aIn').value.trim();if(!v)return;
-    const s={id:rid(10),text:v,ok:0};sent.push(s);ls.set(K+'_s',sent);
-    const msg=JSON.stringify({id:s.id,tid:me.tid,team:me.team,table:me.table,text:v,at:Date.now()});
-    const send=()=>{if(online)cli.publish(T+'ans',msg,{qos:1})};send();pending[s.id]=setInterval(send,3000);
-    $('#aIn').value='';$('#flash').textContent='¡Enviada!';setTimeout(()=>$('#flash').textContent='',1800);drawMine();$('#aIn').focus()};
-  drawMine();show();
+  $('#jf').onsubmit=e=>{e.preventDefault();const t=$('#jTeam').value.trim(),m=$('#jTable').value.trim();if(!t||!m)return;me.team=t;me.table=m;ls.set(K,me);
+    if(online)cli.publish(T+'join',JSON.stringify({tid:me.tid,team:t,table:m}),{qos:1});draw()};
+  draw();
 }
 
-/* ======= PRESENTADOR ======= */
+/* ================= PRESENTADOR ================= */
 function Host(){
   $('#host').classList.remove('hide');
-  let S=Object.assign({room:rid(5),broker:0,fixed:false,title:'MUSIC CHALLENGE',q:1,list:[]},ls.get('vdcs_host',{}));
-  const save=()=>ls.set('vdcs_host',S);save();
-  let cli=null,online=false,lastNew=null;
-  const T=()=>'vdcs/'+S.room+'/';
+  const DEF={room:rid(5),broker:0,fixed:false,title:'MUSIC CHALLENGE',dur:30,podium:[5,4,3,2,1],rest:1,preset:[],teams:{},qs:[{correct:'',startAt:0,closed:false,ans:[]}],cur:0,view:0};
+  let S=Object.assign({},DEF,ls.get('vdcp_host',{}));
+  const save=()=>ls.set('vdcp_host',S);
+  let cli=null,online=false,lastNew=null,tick=null,showRank=false;
+  const T=()=>'vdcp/'+S.room+'/';
   const url=()=>location.origin+location.pathname+'?sala='+S.room+(S.broker?'&b='+S.broker:'');
+  const Q=()=>S.qs[S.cur];
+  const isOpen=()=>Q().startAt&&!Q().closed;
+  const key=()=>S.cur+'_'+Q().startAt;
+  const pub=(sub,o,r)=>{if(cli&&online)cli.publish(T()+sub,JSON.stringify(o),{qos:1,retain:!!r})};
+  const publishState=()=>pub('state',{title:S.title,q:S.cur+1,open:!!isOpen(),key:key(),dur:S.dur,elapsed:Q().startAt?Date.now()-Q().startAt:0},true);
+  for(let i=0;i<S.qs.length;i++)if(S.preset[i]&&!S.qs[i].correct)S.qs[i].correct=S.preset[i];
+
+  /* puntos de una pregunta: solo cuenta la primera respuesta de cada equipo */
+  function score(q){
+    const first={},out=new Map();const durMs=S.dur*1000;
+    for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){
+      const dup=!!first[a.tid];if(!dup)first[a.tid]=1;
+      const auto=check(a.text,q.correct);const good=a.ov!=null?a.ov:auto>0;
+      out.set(a.id,{dup,auto,good,late:a.ms>durMs,pts:0,place:null});
+    }
+    let i=0;for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){const r=out.get(a.id);if(!r.dup&&r.good&&!r.late){r.place=++i;r.pts=i<=S.podium.length?S.podium[i-1]:S.rest}}
+    return out;
+  }
+  function totals(){
+    const tot={};for(const id in S.teams)tot[id]=0;
+    for(const q of S.qs){const sc=score(q);for(const a of q.ans)tot[a.tid]=(tot[a.tid]||0)+sc.get(a.id).pts}
+    return Object.entries(tot).map(([id,p])=>({id,p,team:(S.teams[id]||{}).team||'¿?',table:(S.teams[id]||{}).table||''})).sort((a,b)=>b.p-a.p||a.team.localeCompare(b.team));
+  }
+
   function drawQR(){$('#code').textContent=S.room;$('#url').textContent=url();
     try{const q=qrcode(0,'M');q.addData(url());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){$('#qr').textContent='QR no disponible'}}
   function start(){
     let ok=false;
     const go=i=>{S.broker=i;save();drawQR();
-      cli=connect(i,[T()+'ans'],onMsg,on=>{online=on;conn($('#hConn'),on,on?'Conectado · sala '+S.room:'Reconectando…');
-        if(on){if(!ok){ok=true;if(!S.fixed){S.fixed=true;save()}}cli.publish(T()+'title',JSON.stringify({title:S.title}),{qos:1,retain:true})}});
+      cli=connect(i,[T()+'ans',T()+'join'],onMsg,on=>{online=on;conn($('#hConn'),on,on?'Conectado · sala '+S.room:'Reconectando…');
+        if(on){if(!ok){ok=true;if(!S.fixed){S.fixed=true;save()}}publishState()}});
       setTimeout(()=>{if(!ok&&!S.fixed&&i+1<BROKERS.length){cli.end(true);go(i+1)}},8000)};
     go(S.fixed?S.broker:0);
   }
   function onMsg(t,m){
-    if(!m.id||!m.tid)return;
-    cli.publish(T()+'ack/'+m.tid,JSON.stringify({id:m.id}),{qos:1});
-    if(S.list.some(x=>x.id===m.id))return;
-    S.list.push({id:m.id,at:Date.now(),team:String(m.team||'').slice(0,40),table:String(m.table||'').slice(0,6),text:String(m.text||'').slice(0,140),q:S.q});
-    save();lastNew=m.id;draw();
+    if(!m.tid)return;
+    S.teams[m.tid]={team:String(m.team||'').slice(0,40),table:String(m.table||'').slice(0,6)};
+    if(t.endsWith('/join')){save();if(showRank)drawRank();return}
+    if(!isOpen()||m.key!==key()){pub('ack/'+m.tid,{key:m.key,late:true});return}
+    const q=Q();
+    if(!q.ans.some(a=>a.tid===m.tid&&a.key===m.key)){
+      const hostMs=Date.now()-q.startAt;let ms=+m.ms;if(!isFinite(ms))ms=hostMs;ms=Math.max(0,Math.round(Math.min(Math.max(ms,hostMs-2500),hostMs)));
+      const id=rid(8);q.ans.push({id,tid:m.tid,key:m.key,team:S.teams[m.tid].team,table:S.teams[m.tid].table,text:String(m.text||'').slice(0,140),ms,ov:null});
+      lastNew=id;save();if(S.view===S.cur)draw();
+    }
+    pub('ack/'+m.tid,{key:m.key});
+  }
+
+  /* acciones */
+  function begin(){const q=Q();q.startAt=Date.now();q.closed=false;q.ans=[];S.view=S.cur;save();publishState();draw();runTick()}
+  function close(){Q().closed=true;save();publishState();draw()}
+  function next(){if(isOpen())Q().closed=true;S.cur=S.qs.length;S.qs.push({correct:S.preset[S.cur]||'',startAt:0,closed:false,ans:[]});S.view=S.cur;save();publishState();draw()}
+  function runTick(){clearInterval(tick);let n=0;tick=setInterval(()=>{if(!isOpen()){clearInterval(tick);return}if(S.view===S.cur&&!showRank)drawClock();if(++n%12===0)publishState()},200)}
+  function drawClock(){
+    const q=S.qs[S.view],el=$('#clock');
+    if(!q.startAt){el.innerHTML=S.dur+'<small>segundos</small>';el.classList.remove('warn');return}
+    if(S.view===S.cur&&isOpen()){const left=S.dur*1000-(Date.now()-q.startAt);
+      if(left>0){el.innerHTML=Math.ceil(left/1000)+'<small>segundos</small>';el.classList.toggle('warn',left<5000)}
+      else{el.innerHTML='¡Tiempo!<small>las que lleguen ya no puntúan</small>';el.style.fontSize='34px';el.classList.add('warn');return}
+      el.style.fontSize='';return}
+    el.innerHTML='Cerrada<small>pregunta terminada</small>';el.style.fontSize='30px';el.classList.remove('warn');
   }
   function draw(){
-    const rows=[];let prevQ=null;
-    for(const r of [...S.list].reverse()){
-      if(r.q!==prevQ){rows.push(`<tr class="sep"><td colspan="4">Pregunta ${r.q}</td></tr>`);prevQ=r.q}
-      rows.push(`<tr class="${r.id===lastNew?'new':''}"><td class="n">${hhmmss(r.at)}</td><td class="n" style="font-weight:800;color:#1d1d1b;font-size:20px">${esc(r.table)}</td><td>${esc(r.team)}</td><td class="a">${esc(r.text)}</td></tr>`);
-    }
-    if(!rows.length||S.list[S.list.length-1]?.q!==S.q)rows.unshift(`<tr class="sep"><td colspan="4">Pregunta ${S.q} · esperando respuestas</td></tr>`);
-    $('#list').innerHTML=rows.join('');
-    const n=S.list.filter(r=>r.q===S.q).length,teams=new Set(S.list.map(r=>r.tid||r.team+'|'+r.table)).size;
-    $('#count').textContent=`Pregunta ${S.q}: ${n} respuesta${n===1?'':'s'} · ${S.list.length} en total`;
+    if(showRank){drawRank();return}
+    const q=S.qs[S.view],live=S.view===S.cur;
+    $('#qLabel').textContent='Pregunta '+(S.view+1);
+    $('#prev').disabled=S.view===0;$('#nextView').disabled=S.view>=S.cur;
+    if(document.activeElement!==$('#correct'))$('#correct').value=q.correct||'';
+    const act=$('#actions');
+    if(!live)act.innerHTML=`<button class="btn go" id="aBack">Volver a la actual</button>`;
+    else if(!q.startAt)act.innerHTML=`<button class="btn go" id="aStart">▶ Empezar (${S.dur} s)</button>`;
+    else if(!q.closed)act.innerHTML=`<button class="btn go red" id="aClose">■ Cerrar pregunta</button>`;
+    else act.innerHTML=`<button class="btn go" id="aNext">Siguiente pregunta →</button>`;
+    const bind=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn};
+    bind('aBack',()=>{S.view=S.cur;save();draw()});bind('aStart',begin);bind('aClose',close);bind('aNext',next);
+    drawClock();
+    const sc=score(q),rows=[...q.ans].sort((a,b)=>a.ms-b.ms);let pos=0;
+    $('#list').innerHTML=rows.length?rows.map(a=>{const r=sc.get(a.id);if(!r.dup)pos++;
+      const st=r.dup?'<span class="tag wait">2ª respuesta, no cuenta</span>':r.late?'<span class="tag late">Fuera de tiempo</span>':!q.correct&&a.ov==null?'<span class="tag wait">Falta respuesta correcta</span>':r.good?(a.ov==null&&r.auto===1?'<span class="tag fz">Parecida · revisar</span>':'<span class="tag ok">Correcta</span>'):'<span class="tag ko">Incorrecta</span>';
+      return `<tr class="${a.id===lastNew?'new':''}${r.dup?' dup':''}"><td class="n">${r.dup?'':pos}</td><td class="n" style="text-align:left;font-weight:800;font-size:20px">${esc(a.table)}</td><td>${esc(a.team)}</td><td class="a">${esc(a.text)}</td><td class="n">${secs(a.ms)}</td><td>${st}</td>
+      <td><span class="tg"><button data-ov="${a.id}" data-v="1" class="${r.good?'a1':''}" title="Marcar correcta">✓</button><button data-ov="${a.id}" data-v="0" class="${!r.good?'a0':''}" title="Marcar incorrecta">✗</button></span></td><td class="p">${r.pts}</td></tr>`}).join('')
+      :`<tr><td colspan="8" class="muted" style="text-align:center;padding:20px">${q.startAt?'Esperando respuestas…':'Escribe la respuesta correcta y pulsa «Empezar» cuando suene la canción.'}</td></tr>`;
+    const firsts=rows.filter(a=>!sc.get(a.id).dup).length,teams=Object.keys(S.teams).length;
+    $('#info').textContent=`${firsts} de ${teams} equipos han respondido · ${rows.filter(a=>sc.get(a.id).pts>0).length} puntúan`;
   }
-  function ask(msg,fn){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9';
-    d.innerHTML=`<div class="card" style="max-width:440px"><p style="margin-top:0;font-size:18px">${esc(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn s" data-k="0">Cancelar</button><button class="btn s" data-k="1" style="background:#1d1d1b;color:#fff">Aceptar</button></div></div>`;
-    d.onclick=e=>{const k=e.target.dataset.k;if(k==null&&e.target!==d)return;d.remove();if(k==='1')fn()};document.body.appendChild(d)}
-  $('#bNext').onclick=()=>{S.q++;save();draw()};
-  $('#bQr').onclick=()=>{const h=$('#qrBox').classList.toggle('hide');$('#bQr').textContent=h?'Mostrar QR':'Ocultar QR';$('.top').style.gridTemplateColumns=h?'1fr':''};
-  $('#bClear').onclick=()=>ask('¿Borrar todas las respuestas recibidas? Los equipos siguen conectados.',()=>{S.list=[];S.q=1;save();draw()});
-  $('#bNew').onclick=()=>ask('¿Crear una sala nueva? Saldrá otro QR y los equipos tendrán que volver a entrar.',()=>{if(cli)cli.end(true);S={room:rid(5),broker:0,fixed:false,title:S.title,q:1,list:[]};save();draw();start()});
-  $('#bCsv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-    const L=[['Pregunta','Hora','Mesa','Equipo','Respuesta'].map(c).join(';'),...S.list.map(r=>[r.q,hhmmss(r.at),r.table,r.team,r.text].map(c).join(';'))];
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\r\n')],{type:'text/csv'}));a.download='respuestas-'+S.room+'.csv';document.body.appendChild(a);a.click();a.remove()};
-  $('#hTitle').textContent=S.title;draw();start();
+  function drawRank(){
+    const list=totals();let last=null,lp=0;
+    $('#rank').innerHTML=list.map((r,i)=>{if(r.p!==last){lp=i+1;last=r.p}return `<tr><td>${lp}º</td><td>${esc(r.table)}</td><td>${esc(r.team)}</td><td class="n">${r.p}</td></tr>`}).join('')||'<tr><td colspan="4" class="muted">Aún no hay equipos</td></tr>';
+    const played=S.qs.filter(q=>q.startAt).length;$('#rInfo').textContent=`Tras ${played} pregunta${played===1?'':'s'} · ${list.length} equipos`;
+  }
+  function modal(html,onOk){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="card" style="max-width:640px;width:100%">${html}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn s" data-k="0">Cancelar</button><button class="btn s" data-k="1" style="background:#1d1d1b;color:#fff">Aceptar</button></div></div>`;
+    d.onclick=e=>{const k=e.target.dataset.k;if(k==null&&e.target!==d)return;if(k==='1'&&onOk(d)===false)return;d.remove()};document.body.appendChild(d)}
+
+  $('#correct').oninput=e=>{S.qs[S.view].correct=e.target.value;save();draw()};
+  $('#list').onclick=e=>{const id=e.target.dataset.ov;if(!id)return;const q=S.qs[S.view],a=q.ans.find(x=>x.id===id);const v=e.target.dataset.v==='1';const auto=check(a.text,q.correct)>0;a.ov=(v===auto&&q.correct)?null:v;save();draw()};
+  $('#prev').onclick=()=>{if(S.view>0){S.view--;save();draw()}};
+  $('#nextView').onclick=()=>{if(S.view<S.cur){S.view++;save();draw()}};
+  $('#bView').onclick=()=>{showRank=!showRank;$('#vQ').classList.toggle('hide',showRank);$('#vR').classList.toggle('hide',!showRank);$('#bView').textContent=showRank?'Ver pregunta':'Ver clasificación';draw()};
+  $('#bQr').onclick=()=>{const h=$('#qrBox').classList.toggle('hide');$('#top').classList.toggle('noqr',h);$('#bQr').textContent=h?'Mostrar QR':'Ocultar QR'};
+  $('#bSet').onclick=()=>modal(`<h2 style="margin:0 0 6px">Respuestas y ajustes</h2>
+    <label for="mPre">Respuestas correctas, una por línea en orden de canción (varias válidas separadas por |)</label>
+    <textarea id="mPre" rows="8" style="font-size:16px" placeholder="Fiesta&#10;Bohemian Rhapsody | Bohemian&#10;Macarena">${esc(S.preset.join('\n'))}</textarea>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+      <div><label for="mDur">Segundos por pregunta</label><input id="mDur" type="number" min="5" value="${S.dur}"></div>
+      <div><label for="mPod">Puntos a los más rápidos</label><input id="mPod" value="${S.podium.join(', ')}"></div>
+      <div><label for="mRest">Resto de aciertos en tiempo</label><input id="mRest" type="number" min="0" value="${S.rest}"></div>
+      <div><label for="mTit">Título</label><input id="mTit" value="${esc(S.title)}"></div></div>`,d=>{
+      S.preset=d.querySelector('#mPre').value.split(/\r?\n/).map(x=>x.trim());while(S.preset.length&&!S.preset[S.preset.length-1])S.preset.pop();
+      S.qs.forEach((q,i)=>{if(S.preset[i]&&!q.ans.length&&!q.startAt)q.correct=S.preset[i];else if(S.preset[i]&&!q.correct)q.correct=S.preset[i]});
+      S.dur=Math.max(5,+d.querySelector('#mDur').value||30);S.podium=d.querySelector('#mPod').value.split(/[,; ]+/).map(Number).filter(n=>isFinite(n)&&n>=0);
+      S.rest=Math.max(0,+d.querySelector('#mRest').value||0);S.title=d.querySelector('#mTit').value.trim()||'MUSIC CHALLENGE';$('#hTitle').textContent=S.title;save();publishState();draw()});
+  $('#bNew').onclick=()=>modal('<p style="margin:0;font-size:18px">¿Empezar un concurso nuevo? Se borran respuestas y puntos, y sale otro QR (los equipos vuelven a entrar). Las respuestas correctas preparadas se mantienen.</p>',()=>{
+    if(cli)cli.end(true);S=Object.assign({},DEF,{title:S.title,dur:S.dur,podium:S.podium,rest:S.rest,preset:S.preset,room:rid(5),teams:{},qs:[{correct:S.preset[0]||'',startAt:0,closed:false,ans:[]}]});save();draw();start()});
+  $('#bCsv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const L=[['Pregunta','Mesa','Equipo','Respuesta','Tiempo (s)','Correcta','Puntos'].map(c).join(';')];
+    S.qs.forEach((q,i)=>{const sc=score(q);for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){const r=sc.get(a.id);L.push([i+1,a.table,a.team,a.text,(a.ms/1000).toFixed(2).replace('.',','),r.good?'Sí':'No',r.pts].map(c).join(';'))}});
+    L.push('');L.push(['Posición','Mesa','Equipo','Total'].map(c).join(';'));totals().forEach((r,i)=>L.push([i+1,r.table,r.team,r.p].map(c).join(';')));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\r\n')],{type:'text/csv'}));a.download='concurso-'+S.room+'.csv';document.body.appendChild(a);a.click();a.remove()};
+  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='Enter'||e.key===' '){const b=$('#aStart')||$('#aClose')||$('#aNext');if(b){e.preventDefault();b.click()}}});
+
+  $('#hTitle').textContent=S.title;save();draw();start();if(isOpen())runTick();
 }
 }
 </script>
