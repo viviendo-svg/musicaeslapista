@@ -119,8 +119,8 @@ select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15)
   <div class="card" id="join">
     <h2>Vuestro equipo</h2>
     <form id="jf">
-      <label for="jTeam">Nombre del equipo</label><input id="jTeam" maxlength="40" autocomplete="off" required>
       <label for="jTable">Número de mesa</label><input id="jTable" inputmode="numeric" maxlength="6" autocomplete="off" required>
+      <label for="jTeam">Nombre del equipo</label><input id="jTeam" maxlength="40" autocomplete="off" required>
       <button class="btn">Entrar</button>
     </form>
   </div>
@@ -231,16 +231,17 @@ function Team(room,b){
   let me=ls.get(K,{tid:rid(12),team:'',table:''}),sent=ls.get(K+'_s',{}),online=false,st=null,localStart=0,curKey=null,tmr=null,retry=null;
   const cli=connect(b,[T+'state',T+'ack/'+me.tid],(t,m)=>{
     if(t===T+'state'){st=m;if(m.title)$('#tTitle').textContent=m.title;
-      if(m.open&&m.key!==curKey){curKey=m.key;localStart=performance.now()-Math.max(0,+m.elapsed||0)}draw();return}
+      if(m.open){curKey=m.key;localStart=performance.now()-Math.max(0,+m.elapsed||0)}draw();return}
     if(m.key&&sent[m.key]){sent[m.key].ok=m.late?2:1;ls.set(K+'_s',sent);clearInterval(retry);draw()}
   },on=>{online=on;conn($('#tConn'),on,on?'Conectado':'Reconectando…')});
   function draw(){
     clearInterval(tmr);
     const has=me.team&&me.table;$('#join').classList.toggle('hide',!!has);$('#play').classList.toggle('hide',!has);
-    $('#who').textContent=has?me.team+' · Mesa '+me.table:'';if(!has)return;
+    $('#who').textContent=has?'Mesa '+me.table+' · '+me.team:'';if(!has)return;
     const play=$('#play');
     if(!st||!st.open){play.innerHTML=`<h2>¡Preparados!</h2><p class="big">Esperad a que empiece la siguiente canción.</p>${editBtn()}`;bindEdit();return}
     const s=sent[st.key];
+    if(st.paused&&!s){play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2>⏸ Pausa</h2><p class="big">Quedan ${Math.max(0,Math.ceil((st.dur*1000-(+st.elapsed||0))/1000))} segundos. Esperad a que siga el juego.</p>`;return}
     if(s){play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2>Respuesta enviada</h2><p class="big">«${esc(s.text)}»</p><p style="text-align:center">${s.ok===1?'✓ Recibida':s.ok===2?'La pregunta ya estaba cerrada':'Enviando…'}</p>`;return}
     play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2 style="margin:4px 0">${esc(st.text||'')}</h2>${st.opts?`<p style="text-align:center;font-weight:700;margin:0 0 6px">${esc(st.opts)}</p>`:''}<div class="tclock" id="tc"></div>
       <form id="af"><input id="aIn" maxlength="140" autocomplete="off" placeholder="Escribid aquí la respuesta" aria-label="Respuesta"><button class="btn">Enviar</button></form>
@@ -271,9 +272,10 @@ function Host(){
   const url=()=>location.origin+location.pathname+'?sala='+S.room+(S.broker?'&b='+S.broker:'');
   const Q=()=>S.qs[S.cur];
   const isOpen=()=>Q().startAt&&!Q().closed;
+  const el=q=>q.startAt?((q.pausedAt||Date.now())-q.startAt-(q.pausedTotal||0)):0;
   const key=()=>S.cur+'_'+Q().startAt;
   const pub=(sub,o,r)=>{if(cli&&online)cli.publish(T()+sub,JSON.stringify(o),{qos:1,retain:!!r})};
-  const publishState=()=>pub('state',{title:S.title,q:S.cur+1,text:B(Q()).t,opts:B(Q()).o,open:!!isOpen(),key:key(),dur:S.dur,elapsed:Q().startAt?Date.now()-Q().startAt:0},true);
+  const publishState=()=>pub('state',{title:S.title,q:S.cur+1,text:B(Q()).t,opts:B(Q()).o,open:!!isOpen(),key:key(),dur:S.dur,elapsed:el(Q()),paused:!!Q().pausedAt},true);
   if(!Array.isArray(S.bank)||!S.bank.length)S.bank=BANK;
   const B=q=>S.bank[q.b]||{p:'',t:'Elige una pregunta',o:'',a:''};
   const CAT=p=>{const x=String(p||'').toLowerCase();
@@ -317,7 +319,7 @@ function Host(){
     if(!isOpen()||m.key!==key()){pub('ack/'+m.tid,{key:m.key,late:true});return}
     const q=Q();
     if(!q.ans.some(a=>a.tid===m.tid&&a.key===m.key)){
-      const hostMs=Date.now()-q.startAt;let ms=+m.ms;if(!isFinite(ms))ms=hostMs;ms=Math.max(0,Math.round(Math.min(Math.max(ms,hostMs-2500),hostMs)));
+      const hostMs=el(q);let ms=+m.ms;if(!isFinite(ms))ms=hostMs;ms=Math.max(0,Math.round(Math.min(Math.max(ms,hostMs-2500),hostMs)));
       const id=rid(8);q.ans.push({id,tid:m.tid,key:m.key,team:S.teams[m.tid].team,table:S.teams[m.tid].table,text:String(m.text||'').slice(0,140),ms,ov:null});
       lastNew=id;save();if(S.view===S.cur&&screen==='q')draw();
     }
@@ -325,18 +327,22 @@ function Host(){
   }
 
   /* acciones */
-  function begin(){const q=Q();q.startAt=Date.now();q.closed=false;q.ans=[];S.view=S.cur;save();publishState();draw();runTick()}
-  function close(){Q().closed=true;save();publishState();draw()}
+  function pause(){const q=Q();if(!isOpen()||q.pausedAt)return;q.pausedAt=Date.now();save();publishState();draw()}
+  function resume(){const q=Q();if(!q.pausedAt)return;q.pausedTotal=(q.pausedTotal||0)+(Date.now()-q.pausedAt);q.pausedAt=0;save();publishState();draw();runTick()}
+  function restart(){modal('<p style="margin:0;font-size:18px">¿Volver a empezar esta pregunta desde el principio? Se borran las respuestas que hayan llegado y los equipos podrán responder otra vez.</p>',()=>begin())}
+  function begin(){const q=Q();q.startAt=Date.now();q.pausedAt=0;q.pausedTotal=0;q.closed=false;q.ans=[];S.view=S.cur;save();publishState();draw();runTick()}
+  function close(){const q=Q();if(q.pausedAt){q.pausedTotal=(q.pausedTotal||0)+(Date.now()-q.pausedAt);q.pausedAt=0}q.closed=true;save();publishState();draw()}
   function next(){if(isOpen())Q().closed=true;S.cur=S.qs.length;S.qs.push({b:null,correct:'',startAt:0,closed:false,ans:[]});S.view=S.cur;save();publishState();draw()}
   function runTick(){clearInterval(tick);let n=0;tick=setInterval(()=>{if(!isOpen()){clearInterval(tick);return}if(S.view===S.cur&&screen==='q')drawClock();if(++n%12===0)publishState()},200)}
   function drawClock(){
-    const q=S.qs[S.view],el=$('#clock');
-    if(!q.startAt){el.innerHTML=S.dur+'<small>segundos</small>';el.classList.remove('warn');return}
-    if(S.view===S.cur&&isOpen()){const left=S.dur*1000-(Date.now()-q.startAt);
-      if(left>0){el.innerHTML=Math.ceil(left/1000)+'<small>segundos</small>';el.classList.toggle('warn',left<5000)}
-      else{el.innerHTML='¡Tiempo!<small>las que lleguen ya no puntúan</small>';el.style.fontSize='34px';el.classList.add('warn');return}
-      el.style.fontSize='';return}
-    el.innerHTML='Cerrada<small>pregunta terminada</small>';el.style.fontSize='30px';el.classList.remove('warn');
+    const q=S.qs[S.view],el_=$('#clock');
+    if(!q.startAt){el_.innerHTML=S.dur+'<small>segundos</small>';el_.classList.remove('warn');return}
+    if(S.view===S.cur&&isOpen()){const left=S.dur*1000-el(q);
+      if(q.pausedAt){el_.innerHTML='⏸ '+Math.max(0,Math.ceil(left/1000))+'<small>en pausa</small>';el_.style.fontSize='';el_.classList.add('warn');return}
+      if(left>0){el_.innerHTML=Math.ceil(left/1000)+'<small>segundos</small>';el_.classList.toggle('warn',left<5000)}
+      else{el_.innerHTML='¡Tiempo!<small>las que lleguen ya no puntúan</small>';el_.style.fontSize='34px';el_.classList.add('warn');return}
+      el_.style.fontSize='';return}
+    el_.innerHTML='Cerrada<small>pregunta terminada</small>';el_.style.fontSize='30px';el_.classList.remove('warn');
   }
   function draw(){
     $('#vL').classList.toggle('hide',screen!=='lobby');$('#vQ').classList.toggle('hide',screen!=='q');$('#vR').classList.toggle('hide',screen!=='rank');
@@ -359,10 +365,10 @@ function Host(){
     const act=$('#actions');
     if(!live)act.innerHTML=`<button class="btn go" id="aBack">Volver a la actual</button>`;
     else if(!q.startAt)act.innerHTML=`<button class="btn go" id="aStart"${q.b==null?' disabled':''}>▶ Empezar (${S.dur} s)</button>`;
-    else if(!q.closed)act.innerHTML=`<button class="btn go red" id="aClose">■ Cerrar pregunta</button>`;
+    else if(!q.closed)act.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${q.pausedAt?'<button class="btn go" id="aResume">▶ Seguir</button>':'<button class="btn go" id="aPause" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b">⏸ Pausar</button>'}<button class="btn go" id="aRestart" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b">↺ Reiniciar</button><button class="btn go red" id="aClose">■ Cerrar</button></div>`;
     else act.innerHTML=`<button class="btn go" id="aNext">Siguiente pregunta →</button>`;
     const bind=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn};
-    bind('aBack',()=>{S.view=S.cur;save();draw()});bind('aStart',begin);bind('aClose',close);bind('aNext',next);
+    bind('aBack',()=>{S.view=S.cur;save();draw()});bind('aStart',begin);bind('aClose',close);bind('aPause',pause);bind('aResume',resume);bind('aRestart',restart);bind('aNext',next);
     drawClock();
     const sc=score(q),rows=[...q.ans].sort((a,b)=>a.ms-b.ms);let pos=0;
     $('#list').innerHTML=rows.length?rows.map(a=>{const r=sc.get(a.id);if(!r.dup)pos++;
@@ -416,7 +422,7 @@ function Host(){
     S.qs.forEach((q,i)=>{const sc=score(q);for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){const r=sc.get(a.id);L.push([i+1,B(q).t,a.table,a.team,a.text,(a.ms/1000).toFixed(2).replace('.',','),r.good?'Sí':'No',r.pts].map(c).join(';'))}});
     L.push('');L.push(['Posición','Mesa','Equipo','Total'].map(c).join(';'));totals().forEach((r,i)=>L.push([i+1,r.table,r.team,r.p].map(c).join(';')));
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\r\n')],{type:'text/csv'}));a.download='concurso-'+S.room+'.csv';document.body.appendChild(a);a.click();a.remove()};
-  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='Enter'||e.key===' '){if(screen==='lobby'){e.preventDefault();go('q');return}if(screen!=='q')return;const b=$('#aStart')||$('#aClose')||$('#aNext');if(b&&b.disabled)return;if(b){e.preventDefault();b.click()}}});
+  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='Enter'||e.key===' '){if(screen==='lobby'){e.preventDefault();go('q');return}if(screen!=='q')return;const b=$('#aStart')||$('#aPause')||$('#aResume')||$('#aNext');if(b&&b.disabled)return;if(b){e.preventDefault();b.click()}}});
 
   $('#hTitle').textContent=S.title;save();draw();start();if(isOpen())runTick();
 }
