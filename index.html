@@ -40,6 +40,14 @@ label{display:block;font-weight:700;margin:12px 0 4px}
 .tclock{text-align:center;font-size:54px;font-weight:800;line-height:1.1}
 .tclock.over{font-size:22px;color:var(--ko)}
 .big{font-size:22px;text-align:center;font-weight:700}
+.rcv{text-align:center;padding:6px 0}
+.rmark{width:130px;height:130px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:84px;font-weight:800;line-height:1;color:#fff;background:#1f8a3b;box-shadow:0 8px 22px rgba(31,138,59,.35);animation:pop .45s ease-out}
+.rcv.late .rmark{background:#c0352b;box-shadow:none}.rcv.wait .rmark{background:#8a7a5a;box-shadow:none;font-size:56px}
+.rtit{font-size:30px;font-weight:800;line-height:1.1;color:#1f8a3b}
+.rcv.late .rtit{color:#c0352b}.rcv.wait .rtit{color:#5a4a2a}
+.rans{font-size:28px;font-weight:800;margin:14px 0 4px;overflow-wrap:anywhere}
+.rq{font-size:24px;font-weight:800;background:#ffd159;border-radius:14px;padding:12px;margin-top:12px}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
 
 /* presentador */
 #host{padding:0 2.5vw 30px}
@@ -249,14 +257,20 @@ function Team(room,b){
     if(!st||!st.open){play.innerHTML=`<h2>¡Preparados!</h2><p class="big">Esperad a que empiece la siguiente canción.</p>${editBtn()}`;bindEdit();return}
     const s=sent[st.key];
     if(st.paused&&!s){play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2>⏸ Pausa</h2><p class="big">Quedan ${Math.max(0,Math.ceil((st.dur*1000-(+st.elapsed||0))/1000))} segundos. Esperad a que siga el juego.</p>`;return}
-    if(s){play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2>Respuesta enviada</h2><p class="big">«${esc(s.text)}»</p><p style="text-align:center">${s.ok===1?'✓ Recibida':s.ok===2?'La pregunta ya estaba cerrada':'Enviando…'}</p>`;return}
+    if(s){const ok=s.ok===1,late=s.ok===2;
+      play.innerHTML=`<div class="rcv ${ok?'ok':late?'late':'wait'}">
+        <div class="rmark">${ok?'✓':late?'!':'…'}</div>
+        <div class="rtit">${ok?'¡RESPUESTA RECIBIDA!':late?'Pregunta ya cerrada':'Enviando…'}</div>
+        <div class="rans">«${esc(s.text)}»</div>
+        <div class="rq">${ok?'¿Será la correcta? 🤞':late?'Esta respuesta ha llegado tarde':'Un momento, no cerréis la página'}</div>
+        <div class="muted" style="font-size:14px;margin-top:6px">Pregunta ${st.q}</div></div>`;return}
     play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2 style="margin:4px 0">${esc(st.text||'')}</h2>${st.opts?`<p style="text-align:center;font-weight:700;margin:0 0 6px">${esc(st.opts)}</p>`:''}<div class="tclock" id="tc"></div>
       <form id="af"><input id="aIn" maxlength="140" autocomplete="off" placeholder="Escribid aquí la respuesta" aria-label="Respuesta"><button class="btn">Enviar</button></form>
       <p class="muted" style="text-align:center;font-size:13px;margin-bottom:0">Solo cuenta la primera respuesta. ¡Rápido!</p>`;
     const up=()=>{const l=st.dur*1000-(performance.now()-localStart),tc=$('#tc');if(!tc)return;if(l>0){tc.textContent=Math.ceil(l/1000);tc.classList.remove('over')}else{tc.textContent='¡Tiempo! Ya no puntúa';tc.classList.add('over')}};
     up();tmr=setInterval(up,200);{const k=st.key,inp=$('#aIn');inp.value=draft[k]||'';inp.oninput=()=>{draft[k]=inp.value};setTimeout(()=>{inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}},50)}
     $('#af').onsubmit=e=>{e.preventDefault();const v=$('#aIn').value.trim();if(!v)return;
-      const key=st.key,ms=Math.round(performance.now()-localStart);sent[key]={text:v,ok:0};ls.set(K+'_s',sent);
+      const key=st.key,ms=Math.round(performance.now()-localStart)+(+st.extra||0);sent[key]={text:v,ok:0};ls.set(K+'_s',sent);
       const msg=JSON.stringify({tid:me.tid,team:me.team,table:me.table,key,text:v,ms});
       const send=()=>{if(online)cli.publish(T+'ans',msg,{qos:1})};send();clearInterval(retry);retry=setInterval(()=>{if(sent[key].ok)clearInterval(retry);else send()},3000);draw()};
   }
@@ -279,10 +293,11 @@ function Host(){
   const url=()=>location.origin+location.pathname+'?sala='+S.room+(S.broker?'&b='+S.broker:'');
   const Q=()=>S.qs[S.cur];
   const isOpen=()=>Q().startAt&&!Q().closed;
+  const lim=q=>S.dur*1000+(q.extra||0);
   const el=q=>q.startAt?((q.pausedAt||Date.now())-q.startAt-(q.pausedTotal||0)):0;
-  const key=()=>S.cur+'_'+Q().startAt;
+  const key=()=>S.cur+'_'+(Q().kid||Q().startAt);
   const pub=(sub,o,r)=>{if(cli&&online)cli.publish(T()+sub,JSON.stringify(o),{qos:1,retain:!!r})};
-  const publishState=()=>pub('state',{title:S.title,q:S.cur+1,text:B(Q()).t,opts:B(Q()).o,open:!!isOpen(),key:key(),dur:S.dur,elapsed:el(Q()),paused:!!Q().pausedAt},true);
+  const publishState=()=>pub('state',{title:S.title,q:S.cur+1,text:B(Q()).t,opts:B(Q()).o,open:!!isOpen(),key:key(),dur:S.dur,elapsed:el(Q())-(Q().extra||0),extra:Q().extra||0,paused:!!Q().pausedAt},true);
   if(!Array.isArray(S.bank)||!S.bank.length)S.bank=BANK;
   const B=q=>S.bank[q.b]||{p:'',t:'Elige una pregunta',o:'',a:''};
   const CAT=p=>{const x=String(p||'').toLowerCase();
@@ -298,7 +313,7 @@ function Host(){
     for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){
       const dup=!!first[a.tid];if(!dup)first[a.tid]=1;
       const auto=check(a.text,q.correct);const good=a.ov!=null?a.ov:auto>0;
-      out.set(a.id,{dup,auto,good,late:a.ms>durMs&&!a.lateOk,pts:0,place:null});
+      out.set(a.id,{dup,auto,good,late:a.ms>lim(q)&&!a.lateOk,pts:0,place:null});
     }
     let i=0;for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){const r=out.get(a.id);if(!r.dup&&r.good&&!r.late){r.place=++i;r.pts=i<=S.podium.length?S.podium[i-1]:S.rest}}
     return out;
@@ -336,15 +351,15 @@ function Host(){
   /* acciones */
   function pause(){const q=Q();if(!isOpen()||q.pausedAt)return;q.pausedAt=Date.now();save();publishState();draw()}
   function resume(){const q=Q();if(!q.pausedAt)return;q.pausedTotal=(q.pausedTotal||0)+(Date.now()-q.pausedAt);q.pausedAt=0;save();publishState();draw();runTick()}
-  function restart(){modal('<p style="margin:0;font-size:18px">¿Volver a empezar esta pregunta desde el principio? Se borran las respuestas que hayan llegado y los equipos podrán responder otra vez.</p>',()=>begin())}
-  function begin(){const q=Q();q.startAt=Date.now();q.pausedAt=0;q.pausedTotal=0;q.closed=false;q.ans=[];S.view=S.cur;save();publishState();draw();runTick()}
+  function restart(){const q=Q();if(!isOpen())return;if(q.pausedAt){q.pausedTotal=(q.pausedTotal||0)+(Date.now()-q.pausedAt);q.pausedAt=0}q.extra=el(q);save();publishState();draw();runTick()}
+  function begin(){const q=Q();q.startAt=Date.now();q.kid=q.startAt;q.pausedAt=0;q.pausedTotal=0;q.extra=0;q.closed=false;q.ans=[];S.view=S.cur;save();publishState();draw();runTick()}
   function close(){const q=Q();if(q.pausedAt){q.pausedTotal=(q.pausedTotal||0)+(Date.now()-q.pausedAt);q.pausedAt=0}q.closed=true;save();publishState();draw()}
   function next(){if(isOpen())Q().closed=true;S.cur=S.qs.length;S.qs.push({b:null,correct:'',startAt:0,closed:false,ans:[]});S.view=S.cur;save();publishState();draw()}
   function runTick(){clearInterval(tick);let n=0;tick=setInterval(()=>{if(!isOpen()){clearInterval(tick);return}if(S.view===S.cur&&screen==='q')drawClock();if(++n%12===0)publishState()},200)}
   function drawClock(){
     const q=S.qs[S.view],el_=$('#clock');
     if(!q.startAt){el_.innerHTML=S.dur+'<small>segundos</small>';el_.classList.remove('warn');return}
-    if(S.view===S.cur&&isOpen()){const left=S.dur*1000-el(q);
+    if(S.view===S.cur&&isOpen()){const left=lim(q)-el(q);
       if(q.pausedAt){el_.innerHTML='⏸ '+Math.max(0,Math.ceil(left/1000))+'<small>en pausa</small>';el_.style.fontSize='';el_.classList.add('warn');return}
       if(left>0){el_.innerHTML=Math.ceil(left/1000)+'<small>segundos</small>';el_.classList.toggle('warn',left<5000)}
       else{el_.innerHTML='¡Tiempo!<small>las que lleguen ya no puntúan</small>';el_.style.fontSize='34px';el_.classList.add('warn');return}
@@ -372,7 +387,7 @@ function Host(){
     const act=$('#actions');
     if(!live)act.innerHTML=`<button class="btn go" id="aBack">Volver a la actual</button>`;
     else if(!q.startAt)act.innerHTML=`<button class="btn go" id="aStart"${q.b==null?' disabled':''}>▶ Empezar (${S.dur} s)</button>`;
-    else if(!q.closed)act.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${q.pausedAt?'<button class="btn go" id="aResume">▶ Seguir</button>':'<button class="btn go" id="aPause" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b">⏸ Pausar</button>'}<button class="btn go" id="aRestart" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b">↺ Reiniciar</button><button class="btn go red" id="aClose">■ Cerrar</button></div>`;
+    else if(!q.closed)act.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${q.pausedAt?'<button class="btn go" id="aResume">▶ Seguir</button>':'<button class="btn go" id="aPause" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b">⏸ Pausar</button>'}<button class="btn go" id="aRestart" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b" title="Vuelve a poner el tiempo completo; las respuestas recibidas se mantienen">↺ Reiniciar tiempo</button><button class="btn go red" id="aClose">■ Cerrar</button></div>`;
     else act.innerHTML=`<button class="btn go" id="aNext">Siguiente pregunta →</button>`;
     const bind=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn};
     bind('aBack',()=>{S.view=S.cur;save();draw()});bind('aStart',begin);bind('aClose',close);bind('aPause',pause);bind('aResume',resume);bind('aRestart',restart);bind('aNext',next);
@@ -383,7 +398,7 @@ function Host(){
       const YN=`<span class="tg"><button data-id="${a.id}" data-act="ok" class="${a.ov===true?'a1':''}" title="Es correcta">✓</button><button data-id="${a.id}" data-act="ko" class="${a.ov===false?'a0':''}" title="No es correcta">✗</button></span>`;
       let st,doubt=false;
       if(r.dup)st='<span class="tag wait">2ª respuesta, no cuenta</span>';
-      else if(a.ms>S.dur*1000&&!a.lateOk)st='<span class="tag late">Fuera de tiempo</span> '+B2('late','Dar por buena','strong');
+      else if(a.ms>lim(q)&&!a.lateOk)st='<span class="tag late">Fuera de tiempo</span> '+B2('late','Dar por buena','strong');
       else if(a.ov!=null)st=(a.ov?'<span class="tag ok">✓ Correcta</span>':'<span class="tag ko">✗ Incorrecta</span>')+(a.lateOk?' <span class="tag late">fuera de tiempo, aceptada</span>':'')+' '+B2('undo','deshacer');
       else if(!q.correct){doubt=true;st='<span class="tag fz">¿Es correcta?</span> '+YN}
       else if(r.auto===2)st='<span class="tag ok">✓ Correcta</span> '+B2('ko','cambiar');
