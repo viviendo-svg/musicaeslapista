@@ -87,16 +87,16 @@ tr.new{animation:hl 2s}
 .qshow .op{font-size:clamp(17px,1.8vw,22px);font-weight:700;margin-top:6px}
 select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15);border-radius:12px;background:#fff;width:100%}
 .ctrl2{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
-.pgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
-.pg{background:#fff7dc;border:2px solid #f1d27a;border-radius:16px;padding:10px 12px}
-.ph{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.ph .ic{font-size:26px;line-height:1}
-.ph small{font-weight:600;color:#7a5d10;font-size:12px;margin-left:auto}
-.tiles{display:flex;flex-wrap:wrap;gap:6px}
-.tile{border:2px solid #1d1d1b;background:#fff;border-radius:10px;min-width:44px;min-height:44px;padding:4px 8px;font:inherit;font-weight:800;font-size:17px;cursor:pointer;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.tile small{font-size:11px;font-weight:700;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.pg{background:#fff7dc;border:2px solid #f1d27a;border-radius:12px;padding:7px 9px}
+.ph{font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.ph .ic{font-size:19px;line-height:1}
+.ph small{font-weight:600;color:#7a5d10;font-size:11px;margin-left:auto;white-space:nowrap}
+.tiles{display:flex;flex-wrap:wrap;gap:4px}
+.tile{border:2px solid #1d1d1b;background:#fff;border-radius:8px;min-width:34px;min-height:34px;padding:2px 6px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tile small{font-size:10px;font-weight:700;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.used{background:#e9e4d6;border-color:#b9ae8f;color:#6d6550}
-.tile.used::after{content:'✓';font-size:11px}
+.tile.used::after{content:'✓';font-size:9px}
 .tile.sel{background:#1d1d1b;color:#ffd159;border-color:#1d1d1b}
 .tile:focus-visible{outline:3px solid #c0352b;outline-offset:2px}
 .chosen{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
@@ -204,32 +204,19 @@ const BANK=[
  {p:'Prueba 1 · Speed song',t:'¿Qué canción está sonando?',o:'',a:'Billie Jean | Billy Jean'},
  {p:'Prueba 1 · Speed song',t:'¿Qué canción está sonando?',o:'',a:'Nochentera'},
  {p:'Prueba 1 · Reverse song',t:'¿Qué canción está sonando al revés?',o:'',a:'Fiesta'},
- {p:'Prueba 1 · Reverse song',t:'¿Qué canción está sonando al revés?',o:'',a:'Shakira Bzrp Music Sessions 53 | Music Sessions 53 | Session 53 | Shakira y Bizarrap | Shakira Bizarrap | Bizarrap | Shakira'},
+ {p:'Prueba 1 · Reverse song',t:'¿Qué canción está sonando al revés?',o:'',a:'Shakira y Bizarrap | Shakira Bzrp Music Sessions 53 | Music Sessions 53 | Session 53 | Shakira Bizarrap | Bizarrap | Shakira'},
  {p:'Prueba 2 · La música es la pista',t:'«Despacito»: ¿Qué gritan las olas de Puerto Rico?',o:'',a:'Ay bendito | Bendito'},
  {p:'Prueba 2 · La música es la pista',t:'«Años 80»: ¿Qué tipo de literatura lee nuestro protagonista?',o:'',a:'Cómics de ciencia ficción | Ciencia ficción | Cómics de ciencia-ficción'},
  {p:'Prueba 2 · La música es la pista',t:'«Mediterráneo»: ¿Dónde quiere ser enterrado?',o:'',a:'En la ladera de un monte entre la playa y el cielo | En la ladera de un monte | Ladera de un monte | Entre la playa y el cielo'},
  {p:'Prueba 2 · La música es la pista',t:'«Como Camarón»: ¿Cuántas horas lleva durmiendo?',o:'',a:'10 | diez | diez horas'},
- {p:'Prueba 2 · La música es la pista',t:'«Cadillac solitario»: ¿Qué bebida consume el protagonista?',o:'',a:'Martini'},
  {p:'Prueba 2 · La música es la pista',t:'«Bailar pegados»: Habitan en el mar…',o:'',a:'Delfines'},
- {p:'Prueba 2 · La música es la pista',t:'«La Gozadera»: ¿Qué país se ha colado en la canción?',o:'',a:'El Salvador | Salvador'},
  {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 👶 👆 ➕ ⏰',o:'',a:'Baby One More Time | Baby one more time Britney | Baby'},
  {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? ✏️ ⚡ 🌞',o:'',a:'Rayando el sol'},
  {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🎆 🎇 🎆 🎇',o:'',a:'Fireworks | Firework'},
  {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🥣 ❄️',o:'',a:'Sopa fría'},
  {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🏄 🇺🇸',o:'',a:'Surfin USA | Surfing USA'},
  {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🌈 🎶 🇲🇽',o:'',a:'Cielito lindo'},
- {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🐴 😎 💃',o:'',a:'Gangnam Style | Gangnam'},
- {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Saturday Night'},
- {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Mayonesa'},
- {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Follow the leader'},
- {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Stayin Alive | Staying Alive'},
- {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Grease | You\'re the one that I want | Greased Lightning'},
- {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Aserejé | Ketchup'},
- {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'YMCA | Y M C A'},
- {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'El baile del serrucho | Serrucho'},
- {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'La mujer del pelotero | Pelotero'},
- {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Macarena'},
- {p:'Prueba 6 · Adivina por el baile',t:'¿Qué canción es por el baile?',o:'',a:'Single Ladies'}
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🐴 😎 💃',o:'',a:'Gangnam Style | Gangnam'}
 ];
 const P=new URLSearchParams(location.search);
 if(P.get('sala'))Team(P.get('sala').toUpperCase(),+P.get('b')||0);else Host();
@@ -274,8 +261,8 @@ function Team(room,b){
 function Host(){
   $('#host').classList.remove('hide');
   const DEF={room:rid(5),broker:0,fixed:false,title:'MUSIC CHALLENGE',dur:30,podium:[5,4,3,2,1],rest:1,bank:BANK,teams:{},qs:[{b:null,correct:'',startAt:0,closed:false,ans:[]}],cur:0,view:0};
-  let S=Object.assign({},DEF,ls.get('vdcp3_host',{}));
-  const save=()=>ls.set('vdcp3_host',S);
+  let S=Object.assign({},DEF,ls.get('vdcp7_host',{}));
+  const save=()=>ls.set('vdcp7_host',S);
   let cli=null,online=false,lastNew=null,lastTeam=null,tick=null,screen=(S.qs.some(q=>q.startAt)||S.cur>0)?'q':'lobby';
   const T=()=>'vdcp/'+S.room+'/';
   const url=()=>location.origin+location.pathname+'?sala='+S.room+(S.broker?'&b='+S.broker:'');
@@ -291,7 +278,7 @@ function Host(){
     if(x.includes('reverse'))return['⏪','Reverse song'];if(x.includes('pista'))return['🔎','La música es la pista'];
     if(x.includes('emoji'))return['😀','Emojis'];if(x.includes('baile'))return['💃','Adivina por el baile'];
     if(x.includes('pasapalabra'))return['🔤','Pasapalabra'];return['🎵',p||'Otras']};
-  const tileLabel=it=>{const m=it.t.match(/«([^»]+)»/);if(it.p.toLowerCase().includes('pista')&&m)return m[1];const e=it.t.split('?')[1];if(it.p.toLowerCase().includes('emoji')&&e)return e.trim();return ''};
+  const tileLabel=it=>{const m=it.t.match(/«([^»]+)»/);if(it.p.toLowerCase().includes('pista')&&m)return m[1];const e=it.t.split('?')[1];if(it.p.toLowerCase().includes('emoji')&&e)return e.trim();if(/slow|speed|fast|reverse/i.test(it.p))return (it.a.split('|')[0]||'').trim();return ''};
 
   /* puntos de una pregunta: solo cuenta la primera respuesta de cada equipo */
   function score(q){
