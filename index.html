@@ -70,7 +70,10 @@ tr.new{animation:hl 2s}
 @keyframes hl{from{background:#fff2b8}to{background:#fff}}
 .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .tag.ok{background:#dff3e4;color:var(--ok)}.tag.ko{background:#fbe1de;color:var(--ko)}.tag.late{background:#eee6d6;color:var(--late)}.tag.fz{background:#fff2c4;color:#8a5a00}.tag.wait{background:#eee;color:#555}
-.tg{display:inline-flex;gap:4px}
+.tg{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+.lk{border:0;background:none;color:#5a4a2a;text-decoration:underline;font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:2px 4px}
+.lk.strong{background:#1d1d1b;color:#fff;text-decoration:none;border-radius:8px;padding:4px 10px}
+tr.doubt td{background:#fff6d0}
 .tg button{border:2px solid #ddd;background:#fff;border-radius:8px;width:34px;height:30px;cursor:pointer;font-weight:800}
 .tg button.a1{background:var(--ok);border-color:var(--ok);color:#fff}
 .tg button.a0{background:var(--ko);border-color:var(--ko);color:#fff}
@@ -166,7 +169,7 @@ select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15)
         </div>
         <div class="qshow" id="qshow"></div>
         <div class="info" id="info"></div>
-        <table><thead><tr><th>#</th><th>Mesa</th><th>Equipo</th><th>Respuesta</th><th style="text-align:right">Tiempo</th><th>Estado</th><th>¿Correcta?</th><th style="text-align:right">Puntos</th></tr></thead><tbody id="list"></tbody></table>
+        <table><thead><tr><th>#</th><th>Mesa</th><th>Equipo</th><th>Respuesta</th><th style="text-align:right">Tiempo</th><th>Estado</th><th style="text-align:right">Puntos</th></tr></thead><tbody id="list"></tbody></table>
       </div>
       <div id="vR" class="hide">
         <div class="card" style="text-align:center;margin-bottom:12px"><h2 style="margin:0;font-size:34px">Clasificación</h2><div class="muted" id="rInfo"></div></div>
@@ -291,7 +294,7 @@ function Host(){
     for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){
       const dup=!!first[a.tid];if(!dup)first[a.tid]=1;
       const auto=check(a.text,q.correct);const good=a.ov!=null?a.ov:auto>0;
-      out.set(a.id,{dup,auto,good,late:a.ms>durMs,pts:0,place:null});
+      out.set(a.id,{dup,auto,good,late:a.ms>durMs&&!a.lateOk,pts:0,place:null});
     }
     let i=0;for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){const r=out.get(a.id);if(!r.dup&&r.good&&!r.late){r.place=++i;r.pts=i<=S.podium.length?S.podium[i-1]:S.rest}}
     return out;
@@ -372,10 +375,19 @@ function Host(){
     drawClock();
     const sc=score(q),rows=[...q.ans].sort((a,b)=>a.ms-b.ms);let pos=0;
     $('#list').innerHTML=rows.length?rows.map(a=>{const r=sc.get(a.id);if(!r.dup)pos++;
-      const st=r.dup?'<span class="tag wait">2ª respuesta, no cuenta</span>':r.late?'<span class="tag late">Fuera de tiempo</span>':!q.correct&&a.ov==null?'<span class="tag wait">Márcala a mano ✓ / ✗</span>':r.good?(a.ov==null&&r.auto===1?'<span class="tag ok">Correcta (con faltas)</span>':'<span class="tag ok">Correcta</span>'):'<span class="tag ko">Incorrecta</span>';
-      return `<tr class="${a.id===lastNew?'new':''}${r.dup?' dup':''}"><td class="n">${r.dup?'':pos}</td><td class="n" style="text-align:left;font-weight:800;font-size:20px">${esc(a.table)}</td><td>${esc(a.team)}</td><td class="a">${esc(a.text)}</td><td class="n">${secs(a.ms)}</td><td>${st}</td>
-      <td><span class="tg"><button data-ov="${a.id}" data-v="1" class="${r.good?'a1':''}" title="Marcar correcta">✓</button><button data-ov="${a.id}" data-v="0" class="${!r.good?'a0':''}" title="Marcar incorrecta">✗</button></span></td><td class="p">${r.pts}</td></tr>`}).join('')
-      :`<tr><td colspan="8" class="muted" style="text-align:center;padding:20px">${q.startAt?'Esperando respuestas…':'Elige la pregunta y pulsa «Empezar» cuando suene la canción.'}</td></tr>`;
+      const B2=(act,txt,cls)=>`<button class="lk ${cls||''}" data-id="${a.id}" data-act="${act}">${txt}</button>`;
+      const YN=`<span class="tg"><button data-id="${a.id}" data-act="ok" class="${a.ov===true?'a1':''}" title="Es correcta">✓</button><button data-id="${a.id}" data-act="ko" class="${a.ov===false?'a0':''}" title="No es correcta">✗</button></span>`;
+      let st,doubt=false;
+      if(r.dup)st='<span class="tag wait">2ª respuesta, no cuenta</span>';
+      else if(a.ms>S.dur*1000&&!a.lateOk)st='<span class="tag late">Fuera de tiempo</span> '+B2('late','Dar por buena','strong');
+      else if(a.ov!=null)st=(a.ov?'<span class="tag ok">✓ Correcta</span>':'<span class="tag ko">✗ Incorrecta</span>')+(a.lateOk?' <span class="tag late">fuera de tiempo, aceptada</span>':'')+' '+B2('undo','deshacer');
+      else if(!q.correct){doubt=true;st='<span class="tag fz">¿Es correcta?</span> '+YN}
+      else if(r.auto===2)st='<span class="tag ok">✓ Correcta</span> '+B2('ko','cambiar');
+      else if(r.auto===1){doubt=true;st='<span class="tag fz">Dudosa · ¿es correcta?</span> '+YN}
+      else st='<span class="tag ko">✗ Incorrecta</span> '+B2('ok','dar por buena');
+      if(a.lateOk&&a.ov==null)st+=' <span class="tag late">fuera de tiempo, aceptada</span>';
+      return `<tr class="${a.id===lastNew?'new':''}${r.dup?' dup':''}${doubt?' doubt':''}"><td class="n">${r.dup?'':pos}</td><td class="n" style="text-align:left;font-weight:800;font-size:20px">${esc(a.table)}</td><td>${esc(a.team)}</td><td class="a">${esc(a.text)}</td><td class="n">${secs(a.ms)}</td><td>${st}</td><td class="p">${r.pts}</td></tr>`}).join('')
+      :`<tr><td colspan="7" class="muted" style="text-align:center;padding:20px">${q.startAt?'Esperando respuestas…':'Elige la pregunta y pulsa «Empezar» cuando suene la canción.'}</td></tr>`;
     const firsts=rows.filter(a=>!sc.get(a.id).dup).length,teams=Object.keys(S.teams).length;
     $('#info').textContent=`${firsts} de ${teams} equipos han respondido · ${rows.filter(a=>sc.get(a.id).pts>0).length} puntúan`;
   }
@@ -396,7 +408,9 @@ function Host(){
 
   $('#pick').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const q=S.qs[S.view];if(q.startAt||S.view!==S.cur)return;q.b=+t.dataset.b;q.correct=S.bank[q.b].a;save();publishState();draw()};
   $('#correct').oninput=e=>{S.qs[S.view].correct=e.target.value;save();draw()};
-  $('#list').onclick=e=>{const id=e.target.dataset.ov;if(!id)return;const q=S.qs[S.view],a=q.ans.find(x=>x.id===id);const v=e.target.dataset.v==='1';const auto=check(a.text,q.correct)>0;a.ov=(v===auto&&q.correct)?null:v;save();draw()};
+  $('#list').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const q=S.qs[S.view],a=q.ans.find(x=>x.id===b.dataset.id);if(!a)return;
+    const act=b.dataset.act;if(act==='ok')a.ov=true;else if(act==='ko')a.ov=false;else if(act==='late'){a.lateOk=true;a.ov=true}else if(act==='undo'){a.ov=null;a.lateOk=false}
+    save();draw()};
   $('#prev').onclick=()=>{if(S.view>0){S.view--;save();draw()}};
   $('#nextView').onclick=()=>{if(S.view<S.cur){S.view++;save();draw()}};
   const go=x=>{screen=x;draw()};
@@ -413,7 +427,7 @@ function Host(){
       <div><label for="mTit">Título</label><input id="mTit" value="${esc(S.title)}"></div></div>`,d=>{
       const nb=d.querySelector('#mPre').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const f=l.split(';').map(x=>x.trim());
         return f.length>=4?{p:f[0],t:f[1],o:f[2],a:f.slice(3).join(';')}:f.length===3?{p:f[0],t:f[1],o:'',a:f[2]}:f.length===2?{p:'',t:f[0],o:'',a:f[1]}:{p:'',t:'¿Qué canción está sonando?',o:'',a:f[0]}});
-      if(nb.length){S.bank=nb;S.qs.forEach(q=>{if(q.b>=nb.length)q.b=nb.length-1;if(!q.startAt)q.correct=nb[q.b].a})}
+      if(nb.length){S.bank=nb;S.qs.forEach(q=>{if(q.b!=null&&q.b>=nb.length)q.b=nb.length-1;if(!q.startAt&&q.b!=null)q.correct=nb[q.b].a})}
       S.dur=Math.max(5,+d.querySelector('#mDur').value||30);S.podium=d.querySelector('#mPod').value.split(/[,; ]+/).map(Number).filter(n=>isFinite(n)&&n>=0);
       S.rest=Math.max(0,+d.querySelector('#mRest').value||0);S.title=d.querySelector('#mTit').value.trim()||'MUSIC CHALLENGE';$('#hTitle').textContent=S.title;save();publishState();draw()});
   $('#bNew').onclick=()=>modal('<p style="margin:0;font-size:18px">¿Empezar un concurso nuevo? Se borran respuestas y puntos, y sale otro QR (los equipos vuelven a entrar). Las preguntas del guion se mantienen.</p>',()=>{
