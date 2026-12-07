@@ -231,13 +231,17 @@ if(P.get('sala'))Team(P.get('sala').toUpperCase(),+P.get('b')||0);else Host();
 function Team(room,b){
   $('#team').classList.remove('hide');
   const K='vdcp_t_'+room,T='vdcp/'+room+'/';
-  let me=ls.get(K,{tid:rid(12),team:'',table:''}),sent=ls.get(K+'_s',{}),online=false,st=null,localStart=0,curKey=null,tmr=null,retry=null;
+  let me=ls.get(K,{tid:rid(12),team:'',table:''}),sent=ls.get(K+'_s',{}),online=false,st=null,localStart=0,curKey=null,tmr=null,retry=null,shown='',draft={};
   const cli=connect(b,[T+'state',T+'ack/'+me.tid],(t,m)=>{
     if(t===T+'state'){st=m;if(m.title)$('#tTitle').textContent=m.title;
       if(m.open){curKey=m.key;localStart=performance.now()-Math.max(0,+m.elapsed||0)}draw();return}
     if(m.key&&sent[m.key]){sent[m.key].ok=m.late?2:1;ls.set(K+'_s',sent);clearInterval(retry);draw()}
   },on=>{online=on;conn($('#tConn'),on,on?'Conectado':'Reconectando…')});
   function draw(){
+    const has0=me.team&&me.table;
+    const sig=!has0?'join':!st||!st.open?'wait':sent[st.key]?'sent:'+st.key+':'+sent[st.key].ok:st.paused?'pause:'+st.key+':'+Math.ceil((st.dur*1000-(+st.elapsed||0))/1000):'ask:'+st.key;
+    if(sig===shown&&sig.startsWith('ask:')&&$('#aIn'))return;
+    shown=sig;
     clearInterval(tmr);
     const has=me.team&&me.table;$('#join').classList.toggle('hide',!!has);$('#play').classList.toggle('hide',!has);
     $('#who').textContent=has?'Mesa '+me.table+' · '+me.team:'';if(!has)return;
@@ -250,7 +254,7 @@ function Team(room,b){
       <form id="af"><input id="aIn" maxlength="140" autocomplete="off" placeholder="Escribid aquí la respuesta" aria-label="Respuesta"><button class="btn">Enviar</button></form>
       <p class="muted" style="text-align:center;font-size:13px;margin-bottom:0">Solo cuenta la primera respuesta. ¡Rápido!</p>`;
     const up=()=>{const l=st.dur*1000-(performance.now()-localStart),tc=$('#tc');if(!tc)return;if(l>0){tc.textContent=Math.ceil(l/1000);tc.classList.remove('over')}else{tc.textContent='¡Tiempo! Ya no puntúa';tc.classList.add('over')}};
-    up();tmr=setInterval(up,200);setTimeout(()=>$('#aIn')&&$('#aIn').focus(),50);
+    up();tmr=setInterval(up,200);{const k=st.key,inp=$('#aIn');inp.value=draft[k]||'';inp.oninput=()=>{draft[k]=inp.value};setTimeout(()=>{inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}},50)}
     $('#af').onsubmit=e=>{e.preventDefault();const v=$('#aIn').value.trim();if(!v)return;
       const key=st.key,ms=Math.round(performance.now()-localStart);sent[key]={text:v,ok:0};ls.set(K+'_s',sent);
       const msg=JSON.stringify({tid:me.tid,team:me.team,table:me.table,key,text:v,ms});
