@@ -262,7 +262,7 @@ function Team(room,b){
         <div class="rmark">${ok?'✓':late?'!':'…'}</div>
         <div class="rtit">${ok?'¡RESPUESTA RECIBIDA!':late?'Pregunta ya cerrada':'Enviando…'}</div>
         <div class="rans">«${esc(s.text)}»</div>
-        <div class="rq">${ok?'¿Será la correcta? 🤞':late?'Esta respuesta ha llegado tarde':'Un momento, no cerréis la página'}</div>
+        <div class="rq">${ok?'¿Será la correcta?':late?'Esta respuesta ha llegado tarde':'Un momento, no cerréis la página'}</div>
         <div class="muted" style="font-size:14px;margin-top:6px">Pregunta ${st.q}</div></div>`;return}
     play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2 style="margin:4px 0">${esc(st.text||'')}</h2>${st.opts?`<p style="text-align:center;font-weight:700;margin:0 0 6px">${esc(st.opts)}</p>`:''}<div class="tclock" id="tc"></div>
       <form id="af"><input id="aIn" maxlength="140" autocomplete="off" placeholder="Escribid aquí la respuesta" aria-label="Respuesta"><button class="btn">Enviar</button></form>
