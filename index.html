@@ -75,7 +75,8 @@ label{display:block;font-weight:700;margin:12px 0 4px}
 .tctl{display:flex;align-items:center;gap:6px;font-weight:800}
 .tctl button{border:2px solid #1d1d1b;background:#fff;border-radius:8px;min-width:44px;height:34px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .tctl button:hover{background:#fff2c4}
-.tctl span{min-width:56px;text-align:center;font-size:16px}
+.tctl .tin{display:flex;align-items:center;gap:4px;font-weight:800;margin:0;font-size:16px}
+.tctl input{width:70px;height:34px;padding:2px 6px;text-align:center;font-weight:800;font-size:17px}
 .clock{font-size:56px;font-weight:800;min-width:150px;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
 .clock small{display:block;font-size:13px;font-weight:700;color:#5a4a2a}
 .clock.warn{color:var(--ko)}
@@ -105,6 +106,14 @@ td.tm{font-weight:800;font-size:20px}
 td.mesa{font-weight:800;font-size:24px;text-align:right;white-space:nowrap}
 .rk td{font-size:22px;font-weight:800}
 .rk tr:first-child td{background:#fff6d4}
+.nmesas{display:flex;align-items:center;gap:6px;font-weight:700}
+.nmesas input{width:76px;text-align:center;font-weight:800;padding:6px;font-size:18px}
+.nmesas button{border:2px solid #1d1d1b;background:#fff;border-radius:8px;width:38px;height:38px;font:inherit;font-weight:800;font-size:18px;cursor:pointer}
+.pend{margin-bottom:14px;padding:14px 18px}
+.pend h3{margin:0 0 8px;font-size:18px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchips span{min-width:40px;height:36px;padding:0 8px;border-radius:9px;background:#fff2c4;border:2px solid #e9b949;display:grid;place-items:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.pend.ok{background:#e3f4e7}.pend.ok h3{color:#1f8a3b}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .tcard{background:#fff;border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;box-shadow:0 4px 14px rgba(90,50,0,.15)}
 .tcard .m{background:#1d1d1b;color:#fff;border-radius:12px;min-width:52px;text-align:center;padding:6px 8px;font-weight:800;line-height:1.1}
@@ -179,15 +188,17 @@ select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15)
     <div>
       <div id="vL">
         <div class="card" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:14px">
-          <div><h2 style="margin:0;font-size:32px">Equipos</h2><div class="muted" style="font-size:18px"><b id="lCount">0</b> equipos conectados</div></div>
+          <div><h2 style="margin:0;font-size:32px">Equipos</h2><div class="muted" style="font-size:18px"><b id="lCount">0</b> de <b id="lTot">50</b> mesas inscritas</div></div>
+          <div class="nmesas"><label for="nMesas" style="margin:0">Mesas en la sala</label><button type="button" data-m="-1" aria-label="Una mesa menos">−</button><input id="nMesas" type="number" min="1" max="300" inputmode="numeric"><button type="button" data-m="1" aria-label="Una mesa más">+</button></div>
           <button class="btn go" id="lStart">Empezar concurso →</button>
         </div>
+        <div class="card pend" id="pend"></div>
         <div class="lgrid" id="lobby"></div>
       </div>
       <div id="vQ" class="hide">
         <div class="card ctrl">
           <div class="qn"><button id="prev" title="Pregunta anterior">◀</button><span id="qLabel">Ronda 1</span><button id="nextView" title="Pregunta siguiente">▶</button></div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="clock" id="clock">30<small>segundos</small></div><div class="tctl" id="tctl"><button type="button" data-d="-5" aria-label="Quitar 5 segundos">−5</button><span id="tdur">30 s</span><button type="button" data-d="5" aria-label="Añadir 5 segundos">+5</button></div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="clock" id="clock">30<small>segundos</small></div><div class="tctl" id="tctl"><button type="button" data-d="-5" aria-label="Quitar 5 segundos">−5</button><label class="tin"><input id="tdur" type="number" min="5" max="300" inputmode="numeric" aria-label="Segundos de la pregunta"> s</label><button type="button" data-d="5" aria-label="Añadir 5 segundos">+5</button></div></div>
           <div id="actions"></div>
           <div style="grid-column:1/-1" class="ctrl2">
             <div><label style="margin-top:0">Elige la pregunta</label><div id="pick"></div></div>
@@ -309,7 +320,7 @@ function Team(room){
   const editBtn=()=>'<p style="text-align:center;margin:14px 0 0"><button class="btn s" id="edit" type="button">Cambiar equipo o mesa</button></p>';
   const bindEdit=()=>{const e=$('#edit');if(e)e.onclick=()=>{$('#join').classList.remove('hide');$('#play').classList.add('hide');$('#jTeam').focus()}};
   $('#jTeam').value=me.team;$('#jTable').value=me.table;
-  $('#jf').onsubmit=e=>{e.preventDefault();const t=$('#jTeam').value.trim(),m=$('#jTable').value.trim();if(!t||!m)return;me.team=t;me.table=m;ls.set(K,me);
+  $('#jf').onsubmit=e=>{e.preventDefault();const t=$('#jTeam').value.trim(),m0=$('#jTable').value.trim(),m=(m0.match(/\d+/)||[m0])[0];if(!t||!m)return;me.team=t;me.table=m;ls.set(K,me);
     if(st&&st.g)me.g=st.g;ls.set(K,me);sendJoin();draw()};
   draw();
 }
@@ -372,7 +383,7 @@ function Host(){
   }
   function onMsg(t,m){
     if(!m.tid)return;
-    const team=String(m.team||'').slice(0,40),table=String(m.table||'').slice(0,6);
+    const team=String(m.team||'').slice(0,40),t0=String(m.table||''),table=((t0.match(/\d+/)||[t0])[0]).slice(0,6);
     S.alias=S.alias||{};let cid=S.alias[m.tid]||m.tid;
     const tnorm=x=>String(x||'').trim().toLowerCase().replace(/^mesa\s*/,'');
     if(!S.teams[cid]||tnorm(S.teams[cid].table)!==tnorm(table)){const same=Object.keys(S.teams).find(id=>id!==m.tid&&tnorm(S.teams[id].table)===tnorm(table));if(same){S.alias[m.tid]=same;cid=same}else{delete S.alias[m.tid];cid=m.tid}}
@@ -437,7 +448,7 @@ function Host(){
     $('#tctl').classList.toggle('hide',!live||(q.startAt&&q.closed));
     const bind=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn};
     bind('aBack',()=>{S.view=S.cur;save();draw()});bind('aStart',begin);bind('aClose',close);bind('aPause',pause);bind('aResume',resume);bind('aRestart',restart);bind('aNext',next);bind('aReopen',reopen);
-    $('#tdur').textContent=(S.view===S.cur&&Q().startAt?qd(Q()):S.dur)+' s';
+    if(document.activeElement!==$('#tdur'))$('#tdur').value=(S.view===S.cur&&Q().startAt?qd(Q()):S.dur);
     drawClock();
     const sc=score(q),rows=[...q.ans].sort((a,b)=>a.ms-b.ms);let pos=0;const TOT={};for(const r of totals())TOT[r.id]=r.p;
     $('#list').innerHTML=rows.length?rows.map(a=>{const r=sc.get(a.id);if(!r.dup)pos++;
@@ -459,7 +470,12 @@ function Host(){
   }
   function drawLobby(){
     const list=totals().sort((x,y)=>(parseFloat(x.table)||1e9)-(parseFloat(y.table)||1e9)||String(x.table).localeCompare(String(y.table)));
-    $('#lCount').textContent=list.length;
+    const N=S.ntables||50,taken=new Set(list.map(r=>parseInt(String(r.table).replace(/\D/g,''),10)).filter(n=>n>0));
+    const pend=[];for(let i=1;i<=N;i++)if(!taken.has(i))pend.push(i);
+    $('#lCount').textContent=[...taken].filter(n=>n<=N).length;$('#lTot').textContent=N;
+    if(document.activeElement!==$('#nMesas'))$('#nMesas').value=N;
+    const pe=$('#pend');pe.classList.toggle('ok',!pend.length);
+    pe.innerHTML=pend.length?`<h3>Faltan por inscribirse (${pend.length}): mesas</h3><div class="pchips">${pend.map(n=>`<span>${n}</span>`).join('')}</div>`:'<h3>✓ Todas las mesas están inscritas</h3>';
     $('#lStart').textContent=S.qs.some(q=>q.startAt)?'Ir a las preguntas →':'Empezar concurso →';
     $('#lobby').innerHTML=list.length?list.map(r=>`<div class="tcard${r.id===lastTeam?' new':''}"><div class="m"><small>MESA</small>${esc(r.table)}</div><div class="nm">${esc(r.team)}</div><div class="pt">${r.p}</div></div>`).join('')
       :'<div class="card muted" style="grid-column:1/-1;text-align:center;font-size:18px">Esperando equipos… Escanead el QR y poned el nombre del equipo y el número de mesa.</div>';
@@ -472,6 +488,11 @@ function Host(){
   function modal(html,onOk){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="card" style="max-width:640px;width:100%">${html}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn s" data-k="0">Cancelar</button><button class="btn s" data-k="1" style="background:#1d1d1b;color:#fff">Aceptar</button></div></div>`;
     d.onclick=e=>{if(e.target.id==='mReset'){d.querySelector('#mPre').value=BANK.map(x=>[x.p,x.t,x.o,x.a].join(' ; ')).join('\n');return}const k=e.target.dataset.k;if(k==null)return;if(k==='1'&&onOk(d)===false)return;d.remove()};document.body.appendChild(d)}
 
+  const setN=v=>{S.ntables=Math.max(1,Math.min(300,Math.round(+v||50)));save();drawLobby()};
+  $('#nMesas').oninput=e=>{if(e.target.value)setN(e.target.value)};
+  document.querySelector('.nmesas').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setN((S.ntables||50)+(+b.dataset.m))};
+  $('#tdur').onchange=e=>{const v=+e.target.value;if(v>0&&S.view===S.cur)setDur(v);else draw()};
+  $('#tdur').onkeydown=e=>{if(e.key==='Enter'){e.target.blur()}};
   $('#tctl').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||S.view!==S.cur)return;const q=Q();setDur((q.startAt&&!q.closed?qd(q):S.dur)+(+b.dataset.d))};
   $('#pick').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const q=S.qs[S.view];if(q.startAt||S.view!==S.cur)return;q.b=+t.dataset.b;q.correct=S.bank[q.b].a;save();publishState();draw()};
   $('#correct').oninput=e=>{S.qs[S.view].correct=e.target.value;save();draw()};
