@@ -306,6 +306,7 @@ function Host(){
   let cli=null,online=false,hs=rid(6),hcls=[],honl=[],lastNew=null,lastTeam=null,tick=null,screen=(S.qs.some(q=>q.startAt)||S.cur>0)?'q':'lobby';
   const T=()=>'vdcp/'+S.room+'/';
   const PUBLIC_URL='https://viviendo-svg.github.io/musicaeslapista/';
+  const PRINTED_QR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAuQAAALkAQAAAABv3x3IAAAFUklEQVR4Xu2dXW7bMBAGxaLv7g16/2PlBtYJVGjF9S6pn+ZLywgwZh4SO5YJhRqKWIpclmUax/xjXNnTNFH6GdQMNaOCMzijgjM4o4IzOKOCMzijgjPv6My0rOz+s4f9ef3AXj2Pjzv9wL+GM+/oDFeVq6qCMzij8g7OeEeau9m5lGX5KMXqo6zU/tJ4rn/7/eqTjwp4i5oZwzs4MwZqhjuwCs7gjMpYZ37G6Wz95/R4br/tbZkeNZhdpvnXVF/Pv7ZDuji3K4AnoBeMvaqUzn1GBWdwRgVnvuLMYw1G5xqlWmxaSu1Rt5He/PYQ6v0r9f7vUO/UuwrO4IwKzpyR4tUjLCK1OHSZ5tK8bf52AvVOzajgDM6o4AzOqIx1JvWru9lL89qhdsPCPvpb1g9ilNjYT38ae+6UTmtSwRmcUcEZnFFxZ2abl1Sphdg4sGGv/Ec3+lvfHhWAkRgpw12Mu5gKzuCMylhntnj1NDlEjP6uT1q34+oPe2sh7XkBY8+d0mlNKjiDMyo4gzMysUw1fzXWrzp1raqvZM1fi7jWiBU3rF/FSBnuYtzFVHAGZ1TGOtPkhWjWoHY9Z5c/outmt6B17XUrWzqJsedO6bQmFZzBGRWcwRkVHweOxanbqlWblPRMI71Tf4gRq1t9sWudPLyBkRipgjM4o4IzOKMy1pk+j2HNX2iBp4/v7iLXJiyt/08zGOyljD13Sqc1qeAMzqjgDM7IHHeanhU4Os1j7HFrkz043jIOfAFtlbaqgjM4o4Iz9zjTzwfulqTW9as+7dewjIb1lfFYfNA4pT+0mJares9Vpd6pdxWcwRkVnDklz0eKKLXZz6Z+d7/HTex2k/e9iSnDjAPTVmVoq9zfVXAGZ1TGOtPEq81q1DpvKRIs+YSmnNvQA9SgCXjHnjuln0HNUDMqOIMzKjjziXi1W8kaq2bqq9iJdb8daz4kbdtKvdNWVXAGZ1RwBmdUvseZ2LvGdl31vc6Ptlm1f8CyF8Yi1vr2o02E+E3nPobvqfcxcO7cZ1RwBmdUcOYT8WpOAxw0mZeOwtJccrMyh/nAF2AkdzEVnMEZFZy5x5lmwapxMmWpyU+YzzWveHVYv/o38P0e36l36l0FZ3BGJTlTR39tYxof5M34B7mHXdbNzcu69Xl0qc86Ssw6mwtoq7RVFZzBGRWcuceZbT5w6hfbDVdTf/nKY1gPtlSHaTvW14CwLWfd4Krec1Wpd+pdBWdwRgVnTolZwF3afPvG8aRgn/HbpTrMBxvMB6atytBWub+r4AzOqIx1ZotXjYhDba9Vi1xrRNokWNol5G8i1wh4iVcvGHtVKZ37jArO4IwKzpyyW7XqS2yMJttvmwt4v0VrN+eJeJV+9QvQVrm/q+AMzqiMdSblW4oVM5FRqXnwammA4+HpigWyWy7gGvBaNOuMPXdKpzWp4AzOqOAMzsh0+5VXukzBHqrGp/FoNS97Zf3qZ6Gt0lZVcAZnVHDmHmf8+WoKMl+Bp5NT/tpxc2k2PPdJwfWxrOcR5vnqBfh+j+/UO/WugjM4I9M9Xz1OutQ8aT1OHeE0yYQxEiNVcAZnVHAGZ1TGOpPmA58SD17r41afLRwBan0i6zODnbHnTum0JhWcwRkVnMEZlc/0q74Ap/avNjOppM7VR46XbYA4gZEYqYIzOKOCMzijMtaZJi+Ek/crdy52kYuvGb4Ah3U2F4y9qpTOfUYFZ3BGBWdOOZ0PnB+jen9pv3dPZI/WuZJv6RqM5C6mgjM4o4Iz9zhTmnHb/8zMVb3nqlLv1LsKzuCMCs7gjArO4IwKzuCMCs68ozN/AIJOixlOVHl9AAAAAElFTkSuQmCC';
   const base=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:PUBLIC_URL;
   const url=()=>base()+'?sala='+S.room;
   const Q=()=>S.qs[S.cur];
@@ -342,6 +343,7 @@ function Host(){
   }
 
   function drawQR(){$('#code').textContent=S.room;$('#url').textContent=url();
+    if(url()===PUBLIC_URL+'?sala=MSC'){$('#qr').innerHTML='<img src="'+PRINTED_QR+'" alt="QR" style="width:100%;height:auto;display:block;image-rendering:pixelated">';return}
     try{const q=qrcode(0,'M');q.addData(url());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){$('#qr').textContent='QR no disponible'}}
   function start(){
     drawQR();hcls.forEach(c=>c&&c.end(true));hcls=[];honl=[];
