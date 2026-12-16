@@ -154,7 +154,7 @@ select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15)
       <button class="btn s" id="bView">Clasificación</button>
       <button class="btn s" id="bQr">Ocultar QR</button>
       <button class="btn s" id="bSet">Respuestas y ajustes</button>
-      <button class="btn s" id="bCsv">Descargar CSV</button>
+
       <button class="btn s" id="bNew">Nuevo concurso</button>
     </div>
   </div>
@@ -457,10 +457,6 @@ function Host(){
       S.rest=Math.max(0,+d.querySelector('#mRest').value||0);S.title=d.querySelector('#mTit').value.trim()||'MUSIC CHALLENGE';$('#hTitle').textContent=S.title;save();publishState();draw()});
   $('#bNew').onclick=()=>modal('<p style="margin:0;font-size:18px">¿Empezar un concurso nuevo? Se borran respuestas y puntos, y sale otro QR (los equipos vuelven a entrar). Las preguntas del guion se mantienen.</p>',()=>{
     if(cli)cli.end(true);screen='lobby';S=Object.assign({},DEF,{title:S.title,dur:S.dur,podium:S.podium,rest:S.rest,bank:S.bank,room:rid(5),teams:{},qs:[{b:null,correct:'',startAt:0,closed:false,ans:[]}]});save();draw();start()});
-  $('#bCsv').onclick=()=>{const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const L=[['Ronda','Pregunta','Mesa','Equipo','Respuesta','Tiempo (s)','Correcta','Puntos'].map(c).join(';')];
-    S.qs.forEach((q,i)=>{const sc=score(q);for(const a of [...q.ans].sort((x,y)=>x.ms-y.ms)){const r=sc.get(a.id);L.push([i+1,B(q).t,a.table,a.team,a.text,(a.ms/1000).toFixed(2).replace('.',','),r.good?'Sí':'No',r.pts].map(c).join(';'))}});
-    L.push('');L.push(['Posición','Mesa','Equipo','Total'].map(c).join(';'));totals().forEach((r,i)=>L.push([i+1,r.table,r.team,r.p].map(c).join(';')));
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\r\n')],{type:'text/csv'}));a.download='concurso-'+S.room+'.csv';document.body.appendChild(a);a.click();a.remove()};
   document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='Enter'||e.key===' '){if(screen==='lobby'){e.preventDefault();go('q');return}if(screen!=='q')return;const b=$('#aStart')||$('#aPause')||$('#aResume')||$('#aNext');if(b&&b.disabled)return;if(b){e.preventDefault();b.click()}}});
 
   $('#hTitle').textContent=S.title;save();draw();start();if(isOpen())runTick();
