@@ -103,19 +103,19 @@ td.mesa{font-weight:800;font-size:24px;text-align:right;white-space:nowrap}
 .tcard .pt{font-weight:800;font-size:28px}
 .tcard.new{animation:hl 2s}
 .qshow{background:#fff;border-radius:18px;padding:16px 22px;margin-bottom:14px;text-align:center}
-.qshow .pr{font-weight:800;color:#8a5a00;font-size:14px}
+.qshow .pr{font-weight:800;color:#8a5a00;font-size:22px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
 .qshow .tx{font-weight:800;font-size:clamp(22px,2.6vw,34px);line-height:1.15}
 .qshow .op{font-size:clamp(17px,1.8vw,22px);font-weight:700;margin-top:6px}
 select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15);border-radius:12px;background:#fff;width:100%}
 .ctrl2{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
 .pgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
 .pg{background:#fff7dc;border:2px solid #f1d27a;border-radius:12px;padding:7px 9px}
-.ph{font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.ph{font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:6px;margin-bottom:5px}
 .ph .ic{font-size:19px;line-height:1}
 .ph small{font-weight:600;color:#7a5d10;font-size:11px;margin-left:auto;white-space:nowrap}
 .tiles{display:flex;flex-wrap:wrap;gap:4px}
 .tile{border:2px solid #1d1d1b;background:#fff;border-radius:8px;min-width:34px;min-height:34px;padding:2px 6px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.tile small{font-size:10px;font-weight:700;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{font-size:10px;font-weight:700;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.used{background:#e9e4d6;border-color:#b9ae8f;color:#6d6550}
 .tile.used::after{content:'✓';font-size:9px}
 .tile.sel{background:#1d1d1b;color:#ffd159;border-color:#1d1d1b}
@@ -179,7 +179,7 @@ select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15)
           <div id="actions"></div>
           <div style="grid-column:1/-1" class="ctrl2">
             <div><label style="margin-top:0">Elige la pregunta</label><div id="pick"></div></div>
-            <div><label for="correct" style="margin-top:0">Respuesta correcta <span class="muted" style="font-weight:600">(varias válidas separadas por |)</span></label><input id="correct" placeholder="Sin respuesta fija: marca ✓ / ✗ a mano"></div>
+            <div><label for="correct" style="margin-top:0">Respuesta correcta</label><input id="correct" placeholder="Sin respuesta fija: marca ✓ / ✗ a mano"></div>
           </div>
         </div>
         <div class="qshow" id="qshow"></div>
@@ -392,13 +392,13 @@ function Host(){
     $('#qLabel').textContent='Ronda '+(S.view+1);
     const used=new Set(S.qs.filter(x=>x.startAt).map(x=>x.b));
     if(q.startAt||!live){const it=B(q),c=CAT(it.p);const n=S.bank.filter((x,k)=>k<=q.b&&CAT(x.p)[1]===c[1]).length;
-      $('#pick').innerHTML=q.b==null?'<span class="muted">Sin pregunta</span>':`<div class="chosen"><span class="ic">${c[0]}</span>${esc(c[1])} · ${n}</div>`}
+      $('#pick').innerHTML=q.b==null?'<span class="muted">Sin pregunta</span>':`<div class="chosen" style="text-transform:uppercase;letter-spacing:.04em">${esc(c[1])} · ${n}</div>`}
     else{const groups=[];const idx={};
       S.bank.forEach((it,i)=>{const c=CAT(it.p);if(!(c[1] in idx)){idx[c[1]]=groups.length;groups.push({c,items:[]})}groups[idx[c[1]]].items.push(i)});
       $('#pick').innerHTML='<div class="pgs">'+groups.map(g=>{const done=g.items.filter(i=>used.has(i)).length;
-        return `<div class="pg"><div class="ph"><span class="ic">${g.c[0]}</span>${esc(g.c[1])}<small>${done}/${g.items.length} jugadas</small></div><div class="tiles">`+
+        return `<div class="pg"><div class="ph">${esc(g.c[1])}</div><div class="tiles">`+
         g.items.map((i,k)=>{const it=S.bank[i],lb=tileLabel(it);return `<button type="button" class="tile${used.has(i)?' used':''}${i===q.b?' sel':''}" data-b="${i}" title="${esc(it.t+' → '+it.a.split('|')[0])}">${k+1}${lb?`<small>${esc(lb)}</small>`:''}</button>`}).join('')+'</div></div>'}).join('')+'</div>'}
-    const it=B(q);$('#qshow').innerHTML=q.b==null?'<div class="tx muted">Elige una pregunta de arriba</div>':`<div class="pr">${CAT(it.p)[0]} ${esc(CAT(it.p)[1])}</div><div class="tx">${esc(it.t)}</div>${it.o?`<div class="op">${esc(it.o)}</div>`:''}`;
+    const it=B(q);$('#qshow').innerHTML=q.b==null?'<div class="tx muted">Elige una pregunta de arriba</div>':`<div class="pr">${esc(CAT(it.p)[1])}</div><div class="tx">${esc(it.t)}</div>${it.o?`<div class="op">${esc(it.o)}</div>`:''}`;
     $('#prev').disabled=S.view===0;$('#nextView').disabled=S.view>=S.cur;
     if(document.activeElement!==$('#correct'))$('#correct').value=q.correct||'';
     const act=$('#actions');
@@ -440,7 +440,7 @@ function Host(){
     const played=S.qs.filter(q=>q.startAt).length;$('#rInfo').textContent=`Tras ${played} pregunta${played===1?'':'s'} · ${list.length} equipos`;
   }
   function modal(html,onOk){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="card" style="max-width:640px;width:100%">${html}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn s" data-k="0">Cancelar</button><button class="btn s" data-k="1" style="background:#1d1d1b;color:#fff">Aceptar</button></div></div>`;
-    d.onclick=e=>{if(e.target.id==='mReset'){d.querySelector('#mPre').value=BANK.map(x=>[x.p,x.t,x.o,x.a].join(' ; ')).join('\n');return}const k=e.target.dataset.k;if(k==null&&e.target!==d)return;if(k==='1'&&onOk(d)===false)return;d.remove()};document.body.appendChild(d)}
+    d.onclick=e=>{if(e.target.id==='mReset'){d.querySelector('#mPre').value=BANK.map(x=>[x.p,x.t,x.o,x.a].join(' ; ')).join('\n');return}const k=e.target.dataset.k;if(k==null)return;if(k==='1'&&onOk(d)===false)return;d.remove()};document.body.appendChild(d)}
 
   $('#pick').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;const q=S.qs[S.view];if(q.startAt||S.view!==S.cur)return;q.b=+t.dataset.b;q.correct=S.bank[q.b].a;save();publishState();draw()};
   $('#correct').oninput=e=>{S.qs[S.view].correct=e.target.value;save();draw()};
