@@ -196,7 +196,12 @@ select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15)
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 {
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+/* Servidores MQTT, en orden de preferencia: el propio (EMQX Cloud) y los públicos como reserva */
+const BROKERS=[
+  {url:'wss://cf21161c.aka.eu-central-1.emqxsl.com:8084/mqtt',username:'concurso',password:'VxN2Z2RL4W5uqCK'},
+  {url:'wss://broker.emqx.io:8084/mqtt'},
+  {url:'wss://broker.hivemq.com:8884/mqtt'}
+];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const x of crypto.getRandomValues(new Uint8Array(n)))s+=a[x%a.length];return s};
@@ -209,7 +214,8 @@ function check(ans,acc){const a=norm(ans).replace(/ /g,'');if(!a)return 0;let be
   const nums=norm(ans).match(/\d+/g)||[];for(const alt of String(acc||'').split('|')){const b=norm(alt).replace(/ /g,'');if(!b)continue;if(a===b)return 2;if(/^\d+$/.test(b)){if(nums.includes(b))return 2;continue}
     if(1-lev(a,b)/Math.max(a.length,b.length)>=.8||(b.length>=5&&a.includes(b)))best=1}return best}
 function connect(i,subs,onMsg,onState){
-  const c=mqtt.connect(BROKERS[i],{clientId:'vdcp_'+rid(10),clean:true,connectTimeout:7000,reconnectPeriod:2000,keepalive:30});
+  const b=BROKERS[i]||BROKERS[0];
+  const c=mqtt.connect(b.url,{clientId:'vdcp_'+rid(10),clean:true,connectTimeout:7000,reconnectPeriod:2000,keepalive:30,...(b.username?{username:b.username,password:b.password}:{})});
   c.on('connect',()=>{onState(true);for(const s of subs)c.subscribe(s,{qos:1})});
   for(const e of ['reconnect','offline','close','error'])c.on(e,()=>onState(false));
   c.on('message',(t,p)=>{let m;try{m=JSON.parse(p.toString())}catch(e){return}onMsg(t,m)});
