@@ -42,7 +42,13 @@ label{display:block;font-weight:700;margin:16px 0 6px}
 .who{text-align:center;color:#1d1d1b;font-weight:800;font-size:clamp(22px,6.5vw,30px);line-height:1.2;margin:0;overflow-wrap:anywhere}
 .who:empty{display:none}
 .tclock{text-align:center;font-size:clamp(44px,14vw,58px);font-weight:800;line-height:1.15}
-.tclock.over{font-size:22px;color:var(--ko)}
+.tclock.over{font-size:22px;color:var(--ko);line-height:1.25}
+#play{container-type:inline-size;display:flex;flex-direction:column;gap:clamp(16px,4.5vw,22px)}
+#play>*{margin:0!important}
+#team .btn.s{border:2px solid #1d1d1b;padding:10px 18px;font-size:15px}
+#team .btn.s:hover{background:#1d1d1b;color:#fff}
+#play form .btn{margin-top:clamp(14px,4vw,18px)}
+#team h2.qtx{font-size:clamp(17px,calc(100cqi / 14.8),26px);text-wrap:balance}
 .big{font-size:clamp(18px,5.5vw,22px);line-height:1.3;text-align:center;font-weight:700;overflow-wrap:anywhere}
 .rcv{text-align:center;padding:6px 0}
 .rmark{width:clamp(96px,30vw,130px);height:clamp(96px,30vw,130px);border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:clamp(64px,20vw,84px);font-weight:800;line-height:1;color:#ffd159;background:#1d1d1b;box-shadow:0 8px 22px rgba(0,0,0,.25);animation:pop .45s ease-out}
@@ -289,7 +295,7 @@ function Team(room,b){
         <div class="rtit">${ok?'¡RESPUESTA RECIBIDA!':late?'Pregunta ya cerrada':'Enviando…'}</div>
         <div class="rans">«${esc(s.text)}»</div>
         <div class="rq">${ok?'¿Será la correcta?':late?'Esta respuesta ha llegado tarde':'Un momento, no cerréis la página'}</div></div>`;return}
-    play.innerHTML=`<h2 style="margin:4px 0">${esc(st.text||'')}</h2>${st.opts?`<p style="text-align:center;font-weight:700;margin:0 0 6px">${esc(st.opts)}</p>`:''}<div class="tclock" id="tc"></div>
+    play.innerHTML=`<h2 class="qtx">${esc(st.text||'')}</h2>${st.opts?`<p style="text-align:center;font-weight:700;margin:0 0 6px">${esc(st.opts)}</p>`:''}<div class="tclock" id="tc"></div>
       <form id="af"><input id="aIn" maxlength="140" autocomplete="off" placeholder="Escribid aquí la respuesta" aria-label="Respuesta"><button class="btn">Enviar</button></form>
       <p class="muted" style="text-align:center;font-size:13px;margin-bottom:0">Solo cuenta la primera respuesta. ¡Rápido!</p>`;
     const up=()=>{const l=st.dur*1000-(performance.now()-localStart),tc=$('#tc');if(!tc)return;if(l>0){tc.textContent=Math.ceil(l/1000);tc.classList.remove('over')}else{tc.textContent='¡Tiempo! Ya no puntúa';tc.classList.add('over')}};
