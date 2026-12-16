@@ -16,7 +16,7 @@ body{margin:0;font:16px/1.45 "Open Sans",Calibri,Arial,sans-serif;color:var(--in
 .hide{display:none!important}
 .title{font-family:'Archivo Black','Open Sans',sans-serif;font-weight:400;color:#1d1d1b;font-size:clamp(22px,3vw,34px);letter-spacing:.04em;text-align:center;margin:4px 0 6px}
 .logo{display:block;margin:18px auto 0;height:clamp(80px,11vw,130px);width:auto}
-#team .logo{height:84px;margin-top:20px}
+#team .logo{height:84px;margin-top:24px}
 .card{background:#fff;border-radius:22px;box-shadow:0 6px 24px rgba(90,60,0,.18);padding:22px}
 input,textarea{width:100%;font:inherit;font-size:20px;padding:12px 14px;border:2px solid rgba(0,0,0,.15);border-radius:12px;background:#fff}
 #team input{text-align:center}
@@ -36,9 +36,9 @@ label{display:block;font-weight:700;margin:12px 0 4px}
 /* móvil */
 #team{max-width:520px;margin:0 auto;padding:0 max(12px,env(safe-area-inset-left)) 30px}
 #team .card{padding:clamp(14px,5vw,22px)}
-#team .title{font-size:clamp(20px,6.5vw,30px);line-height:1.2;letter-spacing:.03em}
+#team .title{font-size:clamp(20px,6.5vw,30px);line-height:1.2;letter-spacing:.03em;margin:14px 0 0}
 #team h2{margin:0 0 6px;font-size:clamp(20px,6vw,26px);line-height:1.2;text-align:center;overflow-wrap:anywhere}
-.who{text-align:center;color:#1d1d1b;font-weight:800;font-size:clamp(22px,6.5vw,30px);line-height:1.2;margin:2px 0 14px;overflow-wrap:anywhere}
+.who{text-align:center;color:#1d1d1b;font-weight:800;font-size:clamp(22px,6.5vw,30px);line-height:1.2;margin:18px 0 18px;overflow-wrap:anywhere}
 .tclock{text-align:center;font-size:clamp(44px,14vw,58px);font-weight:800;line-height:1.15}
 .tclock.over{font-size:22px;color:var(--ko)}
 .big{font-size:clamp(18px,5.5vw,22px);line-height:1.3;text-align:center;font-weight:700;overflow-wrap:anywhere}
@@ -272,7 +272,7 @@ function Team(room){
     const has=me.team&&me.table;$('#join').classList.toggle('hide',!!has);$('#play').classList.toggle('hide',!has);
     $('#who').textContent=has?'Mesa '+me.table+' · '+me.team:'';if(!has)return;
     const play=$('#play');
-    if(!st||!st.open){play.innerHTML=`<h2>¡Preparados!</h2><p class="big">Esperad a que empiece la siguiente canción.</p>${editBtn()}`;bindEdit();return}
+    if(!st||!st.open){play.innerHTML=`<h2>READY!</h2><p class="big">Esperad a que empiece la prueba.</p>${editBtn()}`;bindEdit();return}
     const s=sent[st.key];
     if(st.paused&&!s){play.innerHTML=`<h2>⏸ Pausa</h2><p class="big">Quedan ${Math.max(0,Math.ceil((st.dur*1000-(+st.elapsed||0))/1000))} segundos. Esperad a que siga el juego.</p>`;return}
     if(s){const ok=s.ok===1,late=s.ok===2;
