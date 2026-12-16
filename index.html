@@ -108,17 +108,19 @@ td.mesa{font-weight:800;font-size:24px;text-align:right;white-space:nowrap}
 .qshow .op{font-size:clamp(17px,1.8vw,22px);font-weight:700;margin-top:6px}
 select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15);border-radius:12px;background:#fff;width:100%}
 .ctrl2{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
-.pgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
-.pg{background:#fff7dc;border:2px solid #f1d27a;border-radius:12px;padding:7px 9px}
-.ph{font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:6px;margin-bottom:5px}
-.ph .ic{font-size:19px;line-height:1}
-.ph small{font-weight:600;color:#7a5d10;font-size:11px;margin-left:auto;white-space:nowrap}
-.tiles{display:flex;flex-wrap:wrap;gap:4px}
-.tile{border:2px solid #1d1d1b;background:#fff;border-radius:8px;min-width:34px;min-height:34px;padding:2px 6px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.tile small{font-size:10px;font-weight:700;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile.used{background:#e9e4d6;border-color:#b9ae8f;color:#6d6550}
-.tile.used::after{content:'✓';font-size:9px}
+.pgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;align-items:start}
+.pg{background:#fff7dc;border:2px solid #f1d27a;border-radius:12px;padding:10px}
+.ph{font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px;line-height:1.2}
+.tiles{display:grid;grid-template-columns:1fr;gap:6px}
+.tile{display:grid;grid-template-columns:30px minmax(0,1fr) 16px;align-items:center;gap:8px;width:100%;height:46px;padding:0 8px;border:2px solid #1d1d1b;background:#fff;border-radius:10px;font:inherit;text-align:left;cursor:pointer;color:#1d1d1b}
+.tile .tn{width:30px;height:30px;border-radius:50%;background:#1d1d1b;color:#ffd159;display:grid;place-items:center;font-weight:800;font-size:15px}
+.tile .tl{font-size:14px;font-weight:700;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile .ck{font-size:14px;font-weight:800;color:#6d6550}
+.tile:hover{background:#fff2c4}
+.tile.used{background:#ece7da;border-color:#b9ae8f;color:#6d6550}
+.tile.used .tn{background:#b9ae8f;color:#fff}
 .tile.sel{background:#1d1d1b;color:#ffd159;border-color:#1d1d1b}
+.tile.sel .tn{background:#ffd159;color:#1d1d1b}
 .tile:focus-visible{outline:3px solid #c0352b;outline-offset:2px}
 .chosen{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
 .chosen .ic{font-size:28px}
@@ -397,7 +399,7 @@ function Host(){
       S.bank.forEach((it,i)=>{const c=CAT(it.p);if(!(c[1] in idx)){idx[c[1]]=groups.length;groups.push({c,items:[]})}groups[idx[c[1]]].items.push(i)});
       $('#pick').innerHTML='<div class="pgs">'+groups.map(g=>{const done=g.items.filter(i=>used.has(i)).length;
         return `<div class="pg"><div class="ph">${esc(g.c[1])}</div><div class="tiles">`+
-        g.items.map((i,k)=>{const it=S.bank[i],lb=tileLabel(it);return `<button type="button" class="tile${used.has(i)?' used':''}${i===q.b?' sel':''}" data-b="${i}" title="${esc(it.t+' → '+it.a.split('|')[0])}">${k+1}${lb?`<small>${esc(lb)}</small>`:''}</button>`}).join('')+'</div></div>'}).join('')+'</div>'}
+        g.items.map((i,k)=>{const it=S.bank[i],lb=tileLabel(it);return `<button type="button" class="tile${used.has(i)?' used':''}${i===q.b?' sel':''}" data-b="${i}" title="${esc(it.t+' → '+it.a.split('|')[0])}"><b class="tn">${k+1}</b><span class="tl">${esc(lb||it.t)}</span><span class="ck">${used.has(i)?'✓':''}</span></button>`}).join('')+'</div></div>'}).join('')+'</div>'}
     const it=B(q);$('#qshow').innerHTML=q.b==null?'<div class="tx muted">Elige una pregunta de arriba</div>':`<div class="pr">${esc(CAT(it.p)[1])}</div><div class="tx">${esc(it.t)}</div>${it.o?`<div class="op">${esc(it.o)}</div>`:''}`;
     $('#prev').disabled=S.view===0;$('#nextView').disabled=S.view>=S.cur;
     if(document.activeElement!==$('#correct'))$('#correct').value=q.correct||'';
