@@ -290,7 +290,9 @@ function Host(){
   const save=()=>ls.set('vdcp7_host',S);
   let cli=null,online=false,lastNew=null,lastTeam=null,tick=null,screen=(S.qs.some(q=>q.startAt)||S.cur>0)?'q':'lobby';
   const T=()=>'vdcp/'+S.room+'/';
-  const url=()=>location.origin+location.pathname+'?sala='+S.room+(S.broker?'&b='+S.broker:'');
+  const PUBLIC_URL='https://viviendo-svg.github.io/musicaeslapista/';
+  const base=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:PUBLIC_URL;
+  const url=()=>base()+'?sala='+S.room+(S.broker?'&b='+S.broker:'');
   const Q=()=>S.qs[S.cur];
   const isOpen=()=>Q().startAt&&!Q().closed;
   const lim=q=>S.dur*1000+(q.extra||0);
