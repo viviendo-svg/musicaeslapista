@@ -66,6 +66,12 @@ label{display:block;font-weight:700;margin:12px 0 4px}
 @media(max-width:900px){.ctrl{grid-template-columns:1fr 1fr}}
 .qn{font-weight:800;font-size:26px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .qn button{border:0;background:rgba(0,0,0,.08);border-radius:8px;width:34px;height:34px;cursor:pointer;font-weight:800;font-size:16px}
+#aStart{font-size:clamp(22px,2.2vw,30px);padding:18px 38px;border-radius:18px;background:#1f8a3b;color:#fff;box-shadow:0 6px 0 #145c27,0 10px 24px rgba(31,138,59,.35);letter-spacing:.02em}
+#aStart:not(:disabled){animation:go 1.6s ease-in-out infinite}
+#aStart:not(:disabled):hover{background:#239a43}
+#aStart:not(:disabled):active{transform:translateY(4px);box-shadow:0 2px 0 #145c27}
+#aStart:disabled{background:#9a9a9a;box-shadow:none;opacity:.6}
+@keyframes go{0%,100%{box-shadow:0 6px 0 #145c27,0 0 0 0 rgba(31,138,59,.55)}50%{box-shadow:0 6px 0 #145c27,0 0 0 14px rgba(31,138,59,0)}}
 .tctl{display:flex;align-items:center;gap:6px;font-weight:800}
 .tctl button{border:2px solid #1d1d1b;background:#fff;border-radius:8px;min-width:44px;height:34px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .tctl button:hover{background:#fff2c4}
@@ -425,7 +431,7 @@ function Host(){
     if(document.activeElement!==$('#correct'))$('#correct').value=q.correct||'';
     const act=$('#actions');
     if(!live)act.innerHTML=`<button class="btn go" id="aBack">Volver a la actual</button>`;
-    else if(!q.startAt)act.innerHTML=`<button class="btn go" id="aStart"${q.b==null?' disabled':''}>▶ Empezar</button>`;
+    else if(!q.startAt)act.innerHTML=`<button class="btn go" id="aStart"${q.b==null?' disabled title="Elige primero una pregunta"':''}>▶ EMPEZAR</button>`;
     else if(!q.closed)act.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${q.pausedAt?'<button class="btn go" id="aResume">▶ Seguir</button>':'<button class="btn go" id="aPause" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b">⏸ Pausar</button>'}<button class="btn go" id="aRestart" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b" title="Vuelve a poner el tiempo completo; las respuestas recibidas se mantienen">↺ Reiniciar tiempo</button><button class="btn go red" id="aClose">■ Cerrar</button></div>`;
     else act.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn go" id="aReopen" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b">↺ Reabrir pregunta</button><button class="btn go" id="aNext">Siguiente pregunta →</button></div>`;
     $('#tctl').classList.toggle('hide',!live||(q.startAt&&q.closed));
