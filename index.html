@@ -62,8 +62,14 @@ label{display:block;font-weight:700;margin:12px 0 4px}
 .qr svg{width:100%;height:auto;display:block}
 .qr small{word-break:break-all;display:block;font-size:12px}
 .code{font-size:32px;font-weight:800;letter-spacing:.1em}
-.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:14px}
-@media(max-width:900px){.ctrl{grid-template-columns:1fr 1fr}}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-bottom:14px}
+.ctrl>.qn{flex:0 0 auto}
+.ctrl>.cbox{flex:1 1 220px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:200px}
+.ctrl>#actions{flex:0 1 auto;margin-left:auto;display:flex;justify-content:flex-end}
+.ctrl>#actions .btn.go{white-space:nowrap}
+.ctrl>.ctrl2{flex:1 1 100%}
+@media(max-width:1250px){#vQ th,#vQ td{padding:8px 7px}#vQ th{font-size:15px}td.a{font-size:18px}td.tm{font-size:17px}.tot{font-size:24px}td.mesa{font-size:20px}#vQ .tag{white-space:normal;display:inline-block}#vQ td.n{font-size:15px}}
+@media(max-width:1250px){.ctrl>#actions{flex:1 1 100%;justify-content:center}.ctrl>#actions>div{justify-content:center!important}}
 .qn{font-weight:800;font-size:26px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .qn button{border:0;background:rgba(0,0,0,.08);border-radius:8px;width:34px;height:34px;cursor:pointer;font-weight:800;font-size:16px}
 #aStart{font-size:clamp(22px,2.2vw,30px);padding:18px 38px;border-radius:18px;background:#1f8a3b;color:#fff;box-shadow:0 6px 0 #145c27,0 10px 24px rgba(31,138,59,.35);letter-spacing:.02em}
@@ -198,9 +204,9 @@ select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15)
       <div id="vQ" class="hide">
         <div class="card ctrl">
           <div class="qn"><button id="prev" title="Pregunta anterior">◀</button><span id="qLabel">Ronda 1</span><button id="nextView" title="Pregunta siguiente">▶</button></div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="clock" id="clock">30<small>segundos</small></div><div class="tctl" id="tctl"><button type="button" data-d="-5" aria-label="Quitar 5 segundos">−5</button><label class="tin"><input id="tdur" type="number" min="5" max="300" inputmode="numeric" aria-label="Segundos de la pregunta"> s</label><button type="button" data-d="5" aria-label="Añadir 5 segundos">+5</button></div></div>
+          <div class="cbox"><div class="clock" id="clock">30<small>segundos</small></div><div class="tctl" id="tctl"><button type="button" data-d="-5" aria-label="Quitar 5 segundos">−5</button><label class="tin"><input id="tdur" type="number" min="5" max="300" inputmode="numeric" aria-label="Segundos de la pregunta"> s</label><button type="button" data-d="5" aria-label="Añadir 5 segundos">+5</button></div></div>
           <div id="actions"></div>
-          <div style="grid-column:1/-1" class="ctrl2">
+          <div class="ctrl2">
             <div><label style="margin-top:0">Elige la pregunta</label><div id="pick"></div></div>
             <div><label for="correct" style="margin-top:0">Respuesta correcta</label><input id="correct" placeholder="Sin respuesta fija: marca ✓ / ✗ a mano"></div>
           </div>
