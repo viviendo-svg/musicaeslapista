@@ -34,19 +34,21 @@ label{display:block;font-weight:700;margin:12px 0 4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* móvil */
-#team{max-width:520px;margin:0 auto;padding:0 16px 30px}
-#team h2{margin:0 0 4px;font-size:24px;text-align:center}
-.who{text-align:center;color:#1d1d1b;font-weight:800;margin-bottom:12px}
-.tclock{text-align:center;font-size:54px;font-weight:800;line-height:1.1}
+#team{max-width:520px;margin:0 auto;padding:0 max(12px,env(safe-area-inset-left)) 30px}
+#team .card{padding:clamp(14px,5vw,22px)}
+#team .title{font-size:clamp(20px,6.5vw,30px);line-height:1.2;letter-spacing:.03em}
+#team h2{margin:0 0 6px;font-size:clamp(20px,6vw,26px);line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.who{text-align:center;color:#1d1d1b;font-weight:800;font-size:clamp(22px,6.5vw,30px);line-height:1.2;margin:2px 0 14px;overflow-wrap:anywhere}
+.tclock{text-align:center;font-size:clamp(44px,14vw,58px);font-weight:800;line-height:1.15}
 .tclock.over{font-size:22px;color:var(--ko)}
-.big{font-size:22px;text-align:center;font-weight:700}
+.big{font-size:clamp(18px,5.5vw,22px);line-height:1.3;text-align:center;font-weight:700;overflow-wrap:anywhere}
 .rcv{text-align:center;padding:6px 0}
-.rmark{width:130px;height:130px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:84px;font-weight:800;line-height:1;color:#fff;background:#1f8a3b;box-shadow:0 8px 22px rgba(31,138,59,.35);animation:pop .45s ease-out}
+.rmark{width:clamp(96px,30vw,130px);height:clamp(96px,30vw,130px);border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:clamp(64px,20vw,84px);font-weight:800;line-height:1;color:#ffd159;background:#1d1d1b;box-shadow:0 8px 22px rgba(0,0,0,.25);animation:pop .45s ease-out}
 .rcv.late .rmark{background:#c0352b;box-shadow:none}.rcv.wait .rmark{background:#8a7a5a;box-shadow:none;font-size:56px}
-.rtit{font-size:30px;font-weight:800;line-height:1.1;color:#1f8a3b}
+.rtit{font-size:clamp(22px,7vw,30px);font-weight:800;line-height:1.25;color:#1f8a3b}
 .rcv.late .rtit{color:#c0352b}.rcv.wait .rtit{color:#5a4a2a}
-.rans{font-size:28px;font-weight:800;margin:14px 0 4px;overflow-wrap:anywhere}
-.rq{font-size:24px;font-weight:800;background:#ffd159;border-radius:14px;padding:12px;margin-top:12px}
+.rans{font-size:clamp(22px,7vw,28px);line-height:1.25;font-weight:800;margin:14px 0 4px;overflow-wrap:anywhere}
+.rq{font-size:clamp(19px,6vw,24px);line-height:1.25;font-weight:800;background:#ffd159;border-radius:14px;padding:12px;margin-top:12px}
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
 
 /* presentador */
@@ -86,6 +88,9 @@ tr.doubt td{background:#fff6d0}
 .tg button.a1{background:var(--ok);border-color:var(--ok);color:#fff}
 .tg button.a0{background:var(--ko);border-color:var(--ko);color:#fff}
 .info{font-weight:800;color:#1d1d1b;margin:0 0 8px}
+.tot{font-weight:800;font-size:28px;text-align:right;white-space:nowrap;background:#fff7dc;font-variant-numeric:tabular-nums}
+td.tm{font-weight:800;font-size:20px}
+td.mesa{font-weight:800;font-size:24px;text-align:right;white-space:nowrap}
 .rk td{font-size:22px;font-weight:800}
 .rk tr:first-child td{background:#fff6d4}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
@@ -177,7 +182,7 @@ select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15)
         </div>
         <div class="qshow" id="qshow"></div>
         <div class="info" id="info"></div>
-        <table><thead><tr><th>#</th><th>Mesa</th><th>Equipo</th><th>Respuesta</th><th style="text-align:right">Tiempo</th><th>Estado</th><th style="text-align:right">Puntos</th></tr></thead><tbody id="list"></tbody></table>
+        <table><thead><tr><th style="text-align:right">Total</th><th>Equipo</th><th>Respuesta</th><th style="text-align:right">Tiempo</th><th>Estado</th><th style="text-align:right">Puntos</th><th style="text-align:right">Mesa</th></tr></thead><tbody id="list"></tbody></table>
       </div>
       <div id="vR" class="hide">
         <div class="card" style="text-align:center;margin-bottom:12px"><h2 style="margin:0;font-size:34px">Clasificación</h2><div class="muted" id="rInfo"></div></div>
@@ -256,15 +261,14 @@ function Team(room,b){
     const play=$('#play');
     if(!st||!st.open){play.innerHTML=`<h2>¡Preparados!</h2><p class="big">Esperad a que empiece la siguiente canción.</p>${editBtn()}`;bindEdit();return}
     const s=sent[st.key];
-    if(st.paused&&!s){play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2>⏸ Pausa</h2><p class="big">Quedan ${Math.max(0,Math.ceil((st.dur*1000-(+st.elapsed||0))/1000))} segundos. Esperad a que siga el juego.</p>`;return}
+    if(st.paused&&!s){play.innerHTML=`<h2>⏸ Pausa</h2><p class="big">Quedan ${Math.max(0,Math.ceil((st.dur*1000-(+st.elapsed||0))/1000))} segundos. Esperad a que siga el juego.</p>`;return}
     if(s){const ok=s.ok===1,late=s.ok===2;
       play.innerHTML=`<div class="rcv ${ok?'ok':late?'late':'wait'}">
-        <div class="rmark">${ok?'✓':late?'!':'…'}</div>
+        <div class="rmark">${ok?'?':late?'!':'…'}</div>
         <div class="rtit">${ok?'¡RESPUESTA RECIBIDA!':late?'Pregunta ya cerrada':'Enviando…'}</div>
         <div class="rans">«${esc(s.text)}»</div>
-        <div class="rq">${ok?'¿Será la correcta?':late?'Esta respuesta ha llegado tarde':'Un momento, no cerréis la página'}</div>
-        <div class="muted" style="font-size:14px;margin-top:6px">Pregunta ${st.q}</div></div>`;return}
-    play.innerHTML=`<div class="muted" style="text-align:center">Pregunta ${st.q}</div><h2 style="margin:4px 0">${esc(st.text||'')}</h2>${st.opts?`<p style="text-align:center;font-weight:700;margin:0 0 6px">${esc(st.opts)}</p>`:''}<div class="tclock" id="tc"></div>
+        <div class="rq">${ok?'¿Será la correcta?':late?'Esta respuesta ha llegado tarde':'Un momento, no cerréis la página'}</div></div>`;return}
+    play.innerHTML=`<h2 style="margin:4px 0">${esc(st.text||'')}</h2>${st.opts?`<p style="text-align:center;font-weight:700;margin:0 0 6px">${esc(st.opts)}</p>`:''}<div class="tclock" id="tc"></div>
       <form id="af"><input id="aIn" maxlength="140" autocomplete="off" placeholder="Escribid aquí la respuesta" aria-label="Respuesta"><button class="btn">Enviar</button></form>
       <p class="muted" style="text-align:center;font-size:13px;margin-bottom:0">Solo cuenta la primera respuesta. ¡Rápido!</p>`;
     const up=()=>{const l=st.dur*1000-(performance.now()-localStart),tc=$('#tc');if(!tc)return;if(l>0){tc.textContent=Math.ceil(l/1000);tc.classList.remove('over')}else{tc.textContent='¡Tiempo! Ya no puntúa';tc.classList.add('over')}};
@@ -394,7 +398,7 @@ function Host(){
     const bind=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn};
     bind('aBack',()=>{S.view=S.cur;save();draw()});bind('aStart',begin);bind('aClose',close);bind('aPause',pause);bind('aResume',resume);bind('aRestart',restart);bind('aNext',next);
     drawClock();
-    const sc=score(q),rows=[...q.ans].sort((a,b)=>a.ms-b.ms);let pos=0;
+    const sc=score(q),rows=[...q.ans].sort((a,b)=>a.ms-b.ms);let pos=0;const TOT={};for(const r of totals())TOT[r.id]=r.p;
     $('#list').innerHTML=rows.length?rows.map(a=>{const r=sc.get(a.id);if(!r.dup)pos++;
       const B2=(act,txt,cls)=>`<button class="lk ${cls||''}" data-id="${a.id}" data-act="${act}">${txt}</button>`;
       const YN=`<span class="tg"><button data-id="${a.id}" data-act="ok" class="${a.ov===true?'a1':''}" title="Es correcta">✓</button><button data-id="${a.id}" data-act="ko" class="${a.ov===false?'a0':''}" title="No es correcta">✗</button></span>`;
@@ -407,7 +411,7 @@ function Host(){
       else if(r.auto===1){doubt=true;st='<span class="tag fz">Dudosa · ¿es correcta?</span> '+YN}
       else st='<span class="tag ko">✗ Incorrecta</span> '+B2('ok','dar por buena');
       if(a.lateOk&&a.ov==null)st+=' <span class="tag late">fuera de tiempo, aceptada</span>';
-      return `<tr class="${a.id===lastNew?'new':''}${r.dup?' dup':''}${doubt?' doubt':''}"><td class="n">${r.dup?'':pos}</td><td class="n" style="text-align:left;font-weight:800;font-size:20px">${esc(a.table)}</td><td>${esc(a.team)}</td><td class="a">${esc(a.text)}</td><td class="n">${secs(a.ms)}</td><td>${st}</td><td class="p">${r.pts}</td></tr>`}).join('')
+      return `<tr class="${a.id===lastNew?'new':''}${r.dup?' dup':''}${doubt?' doubt':''}"><td class="tot">${r.dup?'':(TOT[a.tid]||0)}</td><td class="tm">${esc(a.team)}</td><td class="a">${esc(a.text)}</td><td class="n">${secs(a.ms)}</td><td>${st}</td><td class="p">${r.pts?'+'+r.pts:'0'}</td><td class="mesa">${esc(a.table)}</td></tr>`}).join('')
       :`<tr><td colspan="7" class="muted" style="text-align:center;padding:20px">${q.startAt?'Esperando respuestas…':'Elige la pregunta y pulsa «Empezar» cuando suene la canción.'}</td></tr>`;
     const firsts=rows.filter(a=>!sc.get(a.id).dup).length,teams=Object.keys(S.teams).length;
     $('#info').textContent=`${firsts} de ${teams} equipos han respondido · ${rows.filter(a=>sc.get(a.id).pts>0).length} puntúan`;
