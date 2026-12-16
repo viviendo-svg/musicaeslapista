@@ -231,13 +231,13 @@ const BANK=[
  {p:'Prueba 2 · La música es la pista',t:'«Mediterráneo»: ¿Dónde quiere ser enterrado?',o:'',a:'En la ladera de un monte entre la playa y el cielo | En la ladera de un monte | Ladera de un monte | Entre la playa y el cielo'},
  {p:'Prueba 2 · La música es la pista',t:'«Como Camarón»: ¿Cuántas horas lleva durmiendo?',o:'',a:'10 | diez | diez horas'},
  {p:'Prueba 2 · La música es la pista',t:'«Bailar pegados»: Habitan en el mar…',o:'',a:'Delfines'},
- {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 👶 👆 ➕ ⏰',o:'',a:'Baby One More Time | Baby one more time Britney | Baby'},
- {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? ✏️ ⚡ 🌞',o:'',a:'Rayando el sol'},
- {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🎆 🎇 🎆 🎇',o:'',a:'Fireworks | Firework'},
- {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🥣 ❄️',o:'',a:'Sopa fría'},
- {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🏄 🇺🇸',o:'',a:'Surfin USA | Surfing USA'},
- {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🌈 🎶 🇲🇽',o:'',a:'Cielito lindo'},
- {p:'Prueba 3 · Los emojis',t:'¿Qué canción es? 🐴 😎 💃',o:'',a:'Gangnam Style | Gangnam'}
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es?',o:'',a:'Yo quiero bailar toda la noche | Yo quiero bailar | Quiero bailar toda la noche'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es?',o:'',a:'No puedo vivir sin ti | Puedo vivir sin ti'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es?',o:'',a:'Como si fueras a morir mañana | Como si fueras a morir'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es?',o:'',a:'Escúchame y compréndelo | Si es imposible nuestro amor | Es imposible nuestro amor | Escúchame | Compréndelo'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es?',o:'',a:'Surf en USA | Surfin USA | Surfing USA | Surf USA'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es?',o:'',a:'Canta y no llores | Cielito lindo'},
+ {p:'Prueba 3 · Los emojis',t:'¿Qué canción es?',o:'',a:'Otra salvaje | Gangnam Style | Gangnam'}
 ];
 const P=new URLSearchParams(location.search);
 if(P.get('sala'))Team(P.get('sala').toUpperCase(),+P.get('b')||0);else Host();
@@ -292,8 +292,8 @@ function Team(room,b){
 function Host(){
   $('#host').classList.remove('hide');
   const DEF={room:rid(5),broker:0,fixed:false,title:'MUSIC CHALLENGE',dur:30,podium:[5,4,3,2,1],rest:1,bank:BANK,teams:{},qs:[{b:null,correct:'',startAt:0,closed:false,ans:[]}],cur:0,view:0};
-  let S=Object.assign({},DEF,ls.get('vdcp7_host',{}));
-  const save=()=>ls.set('vdcp7_host',S);
+  let S=Object.assign({},DEF,ls.get('vdcp8_host',{}));
+  const save=()=>ls.set('vdcp8_host',S);
   let cli=null,online=false,lastNew=null,lastTeam=null,tick=null,screen=(S.qs.some(q=>q.startAt)||S.cur>0)?'q':'lobby';
   const T=()=>'vdcp/'+S.room+'/';
   const PUBLIC_URL='https://viviendo-svg.github.io/musicaeslapista/';
@@ -313,7 +313,7 @@ function Host(){
     if(x.includes('reverse'))return['⏪','Reverse song'];if(x.includes('pista'))return['🔎','La música es la pista'];
     if(x.includes('emoji'))return['😀','Emojis'];if(x.includes('baile'))return['💃','Adivina por el baile'];
     if(x.includes('pasapalabra'))return['🔤','Pasapalabra'];return['🎵',p||'Otras']};
-  const tileLabel=it=>{const m=it.t.match(/«([^»]+)»/);if(it.p.toLowerCase().includes('pista')&&m)return m[1];const e=it.t.split('?')[1];if(it.p.toLowerCase().includes('emoji')&&e)return e.trim();if(/slow|speed|fast|reverse/i.test(it.p))return (it.a.split('|')[0]||'').trim();return ''};
+  const tileLabel=it=>{const m=it.t.match(/«([^»]+)»/);if(it.p.toLowerCase().includes('pista')&&m)return m[1];const e=it.t.split('?')[1];if(/slow|speed|fast|reverse|emoji/i.test(it.p))return (it.a.split('|')[0]||'').trim();return ''};
 
   /* puntos de una pregunta: solo cuenta la primera respuesta de cada equipo */
   function score(q){
