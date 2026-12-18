@@ -96,6 +96,7 @@ label{display:block;font-weight:700;margin:12px 0 4px}
 #aStart:not(:disabled):active{transform:translateY(4px);box-shadow:0 2px 0 #145c27}
 #aStart:disabled{background:#9a9a9a;box-shadow:none;opacity:.6}
 @keyframes go{0%,100%{box-shadow:0 6px 0 #145c27,0 0 0 0 rgba(31,138,59,.55)}50%{box-shadow:0 6px 0 #145c27,0 0 0 14px rgba(31,138,59,0)}}
+.ctrl>.cbox,#tc{display:none!important}
 .tctl{display:flex;align-items:center;gap:6px;font-weight:800}
 .tctl button{border:2px solid #1d1d1b;background:#fff;color:#1d1d1b;border-radius:10px;min-width:52px;height:44px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .tctl button:hover{background:#fff2c4}
@@ -255,7 +256,7 @@ select{font:inherit;font-size:16px;padding:10px;border:2px solid rgba(0,0,0,.15)
         </div>
         <div class="qshow" id="qshow"></div>
         <div class="info" id="info"></div>
-        <table><thead><tr><th style="text-align:right">RANKING</th><th>Equipo</th><th>Respuesta</th><th style="text-align:right">Tiempo</th><th>Estado</th><th style="text-align:right">Puntos</th><th style="text-align:right">Mesa</th></tr></thead><tbody id="list"></tbody></table>
+        <table><thead><tr><th style="text-align:right">RANKING</th><th>Equipo</th><th>Respuesta</th><th>Estado</th><th style="text-align:right">Puntos</th><th style="text-align:right">Mesa</th></tr></thead><tbody id="list"></tbody></table>
       </div>
       <div id="vR" class="hide">
         <div class="card" style="text-align:center;margin-bottom:12px"><h2 style="margin:0;font-size:34px">Clasificación</h2><div class="muted" id="rInfo"></div></div>
@@ -416,7 +417,7 @@ function Host(){
   const Q=()=>S.qs[S.cur];
   const isOpen=()=>Q().startAt&&!Q().closed;
   const qd=q=>q.dur||S.dur;
-  const lim=q=>qd(q)*1000+(q.extra||0);
+  const lim=q=>Infinity;
   const el=q=>q.startAt?((q.pausedAt||Date.now())-q.startAt-(q.pausedTotal||0)):0;
   const key=()=>S.cur+'_'+(Q().kid||Q().startAt);
   const pub=(sub,o,r)=>{hcls.forEach((c,i)=>{if(c&&honl[i])c.publish(T()+sub,JSON.stringify(o),{qos:1,retain:!!r})})};
@@ -539,7 +540,7 @@ function Host(){
     const act=$('#actions');
     if(!live)act.innerHTML=`<button class="btn go" id="aBack">Volver a la actual</button>`;
     else if(!q.startAt)act.innerHTML=`<button class="btn go" id="aStart"${q.b==null?' disabled title="Elige primero una pregunta"':''}>▶ EMPEZAR</button>`;
-    else if(!q.closed)act.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${q.pausedAt?'<button class="btn go" id="aResume">▶ Seguir</button>':'<button class="btn go" id="aPause" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b">⏸ Pausar</button>'}<button class="btn go" id="aEnd" style="background:#fff;color:#c0352b;border:2px solid #c0352b">⏹ Acabar tiempo</button><button class="btn go" id="aRestart" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b" title="Vuelve a poner el tiempo completo; las respuestas recibidas se mantienen">↺ Reiniciar tiempo</button><button class="btn go red" id="aClose">■ Cerrar</button></div>`;
+    else if(!q.closed)act.innerHTML=`<button class="btn go red" id="aClose">■ Cerrar pregunta</button>`;
     else act.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn go" id="aReopen" style="background:#fff;color:#1d1d1b;border:2px solid #1d1d1b">↺ Reabrir pregunta</button><button class="btn go" id="aNext">Siguiente pregunta →</button></div>`;
     $('#tctl').classList.toggle('hide',!live||(q.startAt&&q.closed));
     const bind=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn};
@@ -553,7 +554,7 @@ function Host(){
       if(q.multi){
         const chips='<div class="mchips">'+r.res.map((x,k)=>`<button class="mchip ${!x.t?'em':x.good?(x.ov==null&&x.auto===1?'fz':'ok'):'ko'}" data-id="${a.id}" data-k="${k}" title="Pulsa para cambiar"><b>${k+1}</b>${x.t?esc(x.t):'—'}</button>`).join('')+'</div>';
         let st2=r.dup?'<span class="tag wait">2ª respuesta, no cuenta</span>':(a.ms>lim(q)&&!a.lateOk)?'<span class="tag late">Fuera de tiempo</span> '+B2('late','Dar por buena','strong'):`<span class="tag ok">${r.hits} de ${r.res.length} aciertos</span>`+(r.doubt?' <span class="tag fz">hay dudosas (amarillo)</span>':'')+(a.lateOk?' <span class="tag late">fuera de tiempo, aceptada</span> '+B2('undo','deshacer'):'');
-        return `<tr class="${a.id===lastNew?'new':''}${r.dup?' dup':''}${r.doubt?' doubt':''}"><td class="tot">${r.dup?'':(TOT[a.tid]||0)}</td><td class="tm">${esc(a.team)}</td><td>${chips}</td><td class="n">${secs(a.ms)}</td><td>${st2}</td><td class="p">${r.pts?'+'+r.pts:'0'}</td><td class="mesa">${esc(a.table)}</td></tr>`}
+        return `<tr class="${a.id===lastNew?'new':''}${r.dup?' dup':''}${r.doubt?' doubt':''}"><td class="tot">${r.dup?'':(TOT[a.tid]||0)}</td><td class="tm">${esc(a.team)}</td><td>${chips}</td><td>${st2}</td><td class="p">${r.pts?'+'+r.pts:'0'}</td><td class="mesa">${esc(a.table)}</td></tr>`}
       let st,doubt=false;
       if(r.dup)st='<span class="tag wait">2ª respuesta, no cuenta</span>';
       else if(a.ms>lim(q)&&!a.lateOk)st='<span class="tag late">Fuera de tiempo</span> '+B2('late','Dar por buena','strong');
@@ -563,8 +564,8 @@ function Host(){
       else if(r.auto===1){doubt=true;st='<span class="tag fz">Dudosa · ¿es correcta?</span> '+YN}
       else st='<span class="tag ko">✗ Incorrecta</span> '+B2('ok','dar por buena');
       if(a.lateOk&&a.ov==null)st+=' <span class="tag late">fuera de tiempo, aceptada</span>';
-      return `<tr class="${a.id===lastNew?'new':''}${r.dup?' dup':''}${doubt?' doubt':''}"><td class="tot">${r.dup?'':(TOT[a.tid]||0)}</td><td class="tm">${esc(a.team)}</td><td class="a">${esc(a.text)}</td><td class="n">${secs(a.ms)}</td><td>${st}</td><td class="p">${r.pts?'+'+r.pts:'0'}</td><td class="mesa">${esc(a.table)}</td></tr>`}).join('')
-      :`<tr><td colspan="7" class="muted" style="text-align:center;padding:20px">${q.startAt?'Esperando respuestas…':(q.multi?'Pulsa «Empezar» y los equipos verán las casillas para escribir las canciones.':'Elige la pregunta y pulsa «Empezar» cuando suene la canción.')}</td></tr>`;
+      return `<tr class="${a.id===lastNew?'new':''}${r.dup?' dup':''}${doubt?' doubt':''}"><td class="tot">${r.dup?'':(TOT[a.tid]||0)}</td><td class="tm">${esc(a.team)}</td><td class="a">${esc(a.text)}</td><td>${st}</td><td class="p">${r.pts?'+'+r.pts:'0'}</td><td class="mesa">${esc(a.table)}</td></tr>`}).join('')
+      :`<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">${q.startAt?'Esperando respuestas…':(q.multi?'Pulsa «Empezar» y los equipos verán las casillas para escribir las canciones.':'Elige la pregunta y pulsa «Empezar» cuando suene la canción.')}</td></tr>`;
     const firsts=rows.filter(a=>!sc.get(a.id).dup).length,teams=Object.keys(S.teams).length;
     $('#info').textContent=`${firsts} de ${teams} equipos han respondido · ${rows.filter(a=>sc.get(a.id).pts>0).length} puntúan`;
   }
@@ -618,7 +619,7 @@ function Host(){
     <textarea id="mPre" rows="10" style="font-size:14px;white-space:pre;overflow:auto">${esc(S.bank.map(x=>[x.p,x.t,x.o,x.a].join(' ; ')).join('\n'))}</textarea>
     <p style="margin:6px 0 0"><button class="btn s" type="button" id="mReset">Volver al guion original</button></p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
-      <div><label for="mDur">Segundos por pregunta</label><input id="mDur" type="number" min="5" value="${S.dur}"></div>
+      <input id="mDur" type="hidden" value="${S.dur}">
       <div><label for="mPod">Puntos a los más rápidos</label><input id="mPod" value="${S.podium.join(', ')}"></div>
       <div><label for="mRest">Resto de aciertos en tiempo</label><input id="mRest" type="number" min="0" value="${S.rest}"></div>
       <div><label for="mTit">Título</label><input id="mTit" value="${esc(S.title)}"></div></div>`,d=>{
