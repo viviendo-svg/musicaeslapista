@@ -332,6 +332,7 @@ function Team(room){
       if(m.g&&me.g&&me.g!==m.g){me={tid:me.tid,team:'',table:'',g:m.g};ls.set(K,me);sent={};ls.set(K+'_s',sent);shown=''}
       if(m.g&&!me.g){if(me.team&&!(me.at&&Date.now()-me.at<3*3600e3)){me={tid:me.tid,team:'',table:'',g:m.g};sent={};ls.set(K+'_s',sent);shown=''}else me.g=m.g;ls.set(K,me)}
       if(m.hs&&m.hs!==lastHs){lastHs=m.hs;sendJoin()}
+      const nm=m.names&&m.names[me.tid];if(nm&&me.team&&(nm[0]!==me.team||nm[1]!==me.table)){me.team=nm[0];me.table=nm[1];ls.set(K,me);shown=''}
       st=m;if(m.title)$('#tTitle').textContent=m.title;
       if(m.open){curKey=m.key;localStart=performance.now()-Math.max(0,+m.elapsed||0)}draw();return}
     if(m.type==='kick'){if(me.team){me={tid:me.tid,team:'',table:'',g:m.g||me.g};ls.set(K,me);sent={};ls.set(K+'_s',sent);shown='';draw()}return}
@@ -348,6 +349,7 @@ function Team(room){
     const has0=me.team&&me.table;
     const sig=!has0?'join':!st||!st.open?'wait':(sent[st.key]||(st.done&&st.done[me.tid]))?'sent:'+st.key+':'+(sent[st.key]?sent[st.key].ok:'m'):st.paused?'pause:'+st.key+':'+Math.ceil((st.dur*1000-(+st.elapsed||0))/1000):'ask:'+st.key;
     if(sig===shown&&sig.startsWith('ask:')&&($('#aIn')||$('#mf')))return;
+    if(sig==='join'&&shown!=='join'){$('#jTeam').value=me.team||'';$('#jTable').value=me.table||''}
     shown=sig;
     clearInterval(tmr);
     const has=me.team&&me.table;$('#join').classList.toggle('hide',!!has);$('#play').classList.toggle('hide',!has);
@@ -393,8 +395,7 @@ function Team(room){
     };
   }
   const editBtn=()=>'<p style="text-align:center;margin:14px 0 0"><button class="btn s" id="edit" type="button">Cambiar equipo o mesa</button></p>';
-  const bindEdit=()=>{const e=$('#edit');if(e)e.onclick=()=>{$('#join').classList.remove('hide');$('#play').classList.add('hide');$('#jTeam').focus()}};
-  $('#jTeam').value=me.team;$('#jTable').value=me.table;
+  const bindEdit=()=>{const e=$('#edit');if(e)e.onclick=()=>{$('#jTeam').value=me.team||'';$('#jTable').value=me.table||'';$('#join').classList.remove('hide');$('#play').classList.add('hide');$('#jTeam').focus()}};
   $('#jf').onsubmit=e=>{e.preventDefault();const t=$('#jTeam').value.trim(),m0=$('#jTable').value.trim(),m=(m0.match(/\d+/)||[m0])[0];if(!t||!m)return;me.team=t;me.table=m;me.at=Date.now();ls.set(K,me);
     if(st&&st.g)me.g=st.g;ls.set(K,me);sendJoin(true);draw()};
   draw();
@@ -420,7 +421,8 @@ function Host(){
   const key=()=>S.cur+'_'+(Q().kid||Q().startAt);
   const pub=(sub,o,r)=>{hcls.forEach((c,i)=>{if(c&&honl[i])c.publish(T()+sub,JSON.stringify(o),{qos:1,retain:!!r})})};
   const doneMap=()=>{const d={};if(!isOpen())return d;const q=Q(),k=key();for(const a of q.ans)if(a.key===k&&!d[a.tid])d[a.tid]=a.texts||a.text;for(const t in (S.alias||{}))if(d[S.alias[t]])d[t]=d[S.alias[t]];return d};
-  const publishState=()=>pub('state',{multi:!!Q().multi,n:(Q().items||EMO()).length,done:doneMap(),g:S.g,hs,title:S.title,q:S.cur+1,text:B(Q()).t,opts:B(Q()).o,open:!!isOpen(),key:key(),dur:qd(Q()),elapsed:el(Q())-(Q().extra||0),extra:Q().extra||0,paused:!!Q().pausedAt},true);
+  const namesMap=()=>{const d={};for(const id in S.teams)d[id]=[S.teams[id].team,S.teams[id].table];for(const t in (S.alias||{}))if(S.teams[S.alias[t]])d[t]=d[S.alias[t]];return d};
+  const publishState=()=>pub('state',{names:namesMap(),multi:!!Q().multi,n:(Q().items||EMO()).length,done:doneMap(),g:S.g,hs,title:S.title,q:S.cur+1,text:B(Q()).t,opts:B(Q()).o,open:!!isOpen(),key:key(),dur:qd(Q()),elapsed:el(Q())-(Q().extra||0),extra:Q().extra||0,paused:!!Q().pausedAt},true);
   if(!Array.isArray(S.bank)||!S.bank.length)S.bank=BANK;
   const EMO=()=>S.bank.map((x,i)=>i).filter(i=>/emoji/i.test(S.bank[i].p));
   const B=q=>q.multi?{p:'Prueba 3 · Los emojis',t:'Escribid las '+(q.items||EMO()).length+' canciones de los emojis',o:'',a:''}:(S.bank[q.b]||{p:'',t:'Elige una pregunta',o:'',a:''});
@@ -477,8 +479,8 @@ function Host(){
     S.alias=S.alias||{};let cid=S.alias[m.tid]||m.tid;
     const tnorm=x=>String(x||'').trim().toLowerCase().replace(/^mesa\s*/,'');
     if(!S.teams[cid]||tnorm(S.teams[cid].table)!==tnorm(table)){const same=Object.keys(S.teams).find(id=>id!==m.tid&&tnorm(S.teams[id].table)===tnorm(table));if(same){S.alias[m.tid]=same;cid=same}else{delete S.alias[m.tid];cid=m.tid}}
-    if(!S.teams[cid]||cid===m.tid)S.teams[cid]={team,table};
-    if(t.endsWith('/join')){lastTeam=cid;save();pub('ack/'+m.tid,{type:'join',team:S.teams[cid].team,table:S.teams[cid].table});if(screen!=='q')draw();return}
+    if(!S.teams[cid]||cid===m.tid||(t.endsWith('/join')&&m.fresh&&team))S.teams[cid]={team,table};
+    if(t.endsWith('/join')){lastTeam=cid;save();pub('ack/'+m.tid,{type:'join',team:S.teams[cid].team,table:S.teams[cid].table});publishState();if(screen!=='q')draw();return}
     const qi=S.qs.findIndex((x,i)=>x.startAt&&i+'_'+(x.kid||x.startAt)===m.key);
     if(qi<0){pub('ack/'+m.tid,{key:m.key,late:true});return}
     const q=S.qs[qi];
